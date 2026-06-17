@@ -15,16 +15,14 @@ export default function HabitsPanel() {
       <div className="panel-title">Daily Rites</div>
 
       {HABITS.map((habit, i) => (
-        <div key={habit.id} style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: i < HABITS.length - 1 ? 9 : 0,
-        }}>
-          <span style={{ fontStyle: 'italic', fontSize: 13, color: 'var(--text-main)' }}>
+        <div
+          key={habit.id}
+          className={`flex items-center justify-between ${i < HABITS.length - 1 ? 'mb-[9px]' : ''}`}
+        >
+          <span className="italic text-[13px] text-[var(--text-main)]">
             {habit.label}
           </span>
-          <div style={{ display: 'flex', gap: 3 }}>
+          <div className="flex gap-[3px]">
             {habit.pips.map((on, j) => (
               <Pip key={j} on={on} half={false} />
             ))}

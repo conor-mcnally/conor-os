@@ -26,7 +26,7 @@ export default function QuestsPanel() {
       <div className="panel-corner br" />
       <div className="panel-title">
         Active Quests
-        <span style={{ float: 'right', color: 'var(--ice-dim)' }}>
+        <span className="float-right text-[var(--ice-dim)]">
           {quests.filter(q => q.done).length}/{quests.length}
         </span>
       </div>
@@ -34,52 +34,25 @@ export default function QuestsPanel() {
       {sorted.map(quest => {
         const badge = BADGE[quest.priority];
         return (
-          <div key={quest.id} style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 8,
-            padding: '6px 0',
-            borderBottom: '1px solid var(--border-faint)',
-          }}>
-            {/* Diamond checkbox */}
+          <div key={quest.id} className="flex items-start gap-[8px] py-[6px] border-b border-[var(--border-faint)]">
             <div
-              className={`q-mark${quest.done ? ' done' : ''}`}
+              className={`q-mark${quest.done ? ' done' : ''} mt-[2px] cursor-pointer`}
               onClick={() => toggle(quest.id)}
               title="Toggle complete"
-              style={{ marginTop: 2, cursor: 'pointer' }}
             >
               {quest.done && (
-                <span style={{
-                  fontSize: 6,
-                  color: 'var(--ice)',
-                  transform: 'rotate(-45deg)',
-                  display: 'block',
-                }}>✦</span>
+                <span className="text-[6px] text-[var(--ice)] block" style={{ transform: 'rotate(-45deg)' }}>✦</span>
               )}
             </div>
 
-            <div style={{
-              fontStyle: 'italic',
-              fontSize: 13,
-              color: quest.done ? 'var(--text-dim)' : 'var(--text-main)',
-              flex: 1,
-              textDecoration: quest.done ? 'line-through' : 'none',
-              lineHeight: 1.4,
-            }}>
+            <div className={`italic text-[13px] flex-1 leading-[1.4] ${quest.done ? 'text-[var(--text-dim)] line-through' : 'text-[var(--text-main)]'}`}>
               {quest.label}
             </div>
 
-            <div style={{
-              fontFamily: 'var(--font-title)',
-              fontSize: 8,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              padding: '2px 5px',
-              border: `1px solid ${badge.border}`,
-              background: badge.bg,
-              color: badge.color,
-              flexShrink: 0,
-            }}>
+            <div
+              className="text-[8px] tracking-[1px] uppercase px-[5px] py-[2px] flex-shrink-0 border"
+              style={{ borderColor: badge.border, background: badge.bg, color: badge.color, fontFamily: 'var(--font-title)' }}
+            >
               {quest.done ? 'done' : badge.label}
             </div>
           </div>

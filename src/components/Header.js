@@ -16,70 +16,34 @@ export default function Header() {
   const dateStr = `${days[time.getDay()]} · ${time.getDate()} ${months[time.getMonth()]} · ${time.getFullYear()}`;
 
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingBottom: '12px',
-      borderBottom: '1px solid var(--border-main)',
-      position: 'relative',
-    }}>
-      {/* After line glow */}
-      <div style={{
-        position: 'absolute', bottom: '-3px', left: 0, right: 0,
-        height: '1px', background: 'rgba(100,160,220,0.08)',
-      }} />
+    <div className='flex items-center justify-between pb-3 border-b border-[var(--border-main)] relative'>
+
+      {/* Afterline glow */}
+      <div className='absolute bottom-[-3px] left-0 right-0 h-px bg-[rgba(100,160,220,0.08)]' />
+
 
       {/* Crest + title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <div style={{
-          width: 42, height: 42,
-          background: 'rgba(18,30,50,0.9)',
-          border: '1px solid var(--border-glow)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 20, color: 'var(--ice)',
-          clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-        }}>
+      <div className='flex items-center gap-[14px]'>
+        <div className='w-[42px] h-[42px] bg-[rgba(18,30,50,0.9)] border border-[var(--border-glow)] flex items-center justify-center text-[20px] text-[var(--ice)]'
+          style={{clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'}}>
           ᛞ
         </div>
         <div>
-          <div style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: 17, fontWeight: 600,
-            color: 'var(--ice)',
-            letterSpacing: '3px',
-          }}>
+          <div className='text-[17px] text-[var(--ice)] tracking-[3px] font-semibold' style={{ fontFamily: 'var(--font-title)' }}>
             Chronicle of {HERO.name}
           </div>
-          <div style={{
-            fontFamily: 'var(--font-body)',
-            fontStyle: 'italic',
-            fontSize: 11,
-            color: 'var(--text-dim)',
-            letterSpacing: '2px',
-          }}>
+          <div className='font-[var(--font-body)] italic text-[11px] text-[var(--text-dim)] tracking-[2px]'>
             {HERO.title}
           </div>
         </div>
       </div>
 
       {/* Clock */}
-      <div style={{ textAlign: 'right' }}>
-        <div style={{
-          fontFamily: 'var(--font-title)',
-          fontSize: 16,
-          color: 'var(--ice)',
-          letterSpacing: '2px',
-        }}>
+      <div className='text-right'>
+        <div className='font-[var(--font-title)] text-[16px] text-[var(--ice)] tracking-[2px]'>
           {timeStr}
         </div>
-        <div style={{
-          fontFamily: 'var(--font-title)',
-          fontSize: 9,
-          color: 'var(--text-dim)',
-          letterSpacing: '1px',
-          marginTop: 2,
-        }}>
+        <div className='font-[var(--font-title)] text-[9px] text-[var(--text-dim)] tracking-[1px] mt-[2px]'>
           {dateStr}
         </div>
       </div>

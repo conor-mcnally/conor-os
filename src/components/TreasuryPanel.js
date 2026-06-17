@@ -10,36 +10,26 @@ export default function TreasuryPanel() {
       <div className="panel-corner br" />
       <div className="panel-title">Treasury · {TREASURY.month}</div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--border-faint)', fontSize: 13 }}>
-        <span style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}>Spoils of labour</span>
-        <span style={{ fontFamily: 'var(--font-title)', fontSize: 12, color: 'var(--success)' }}>
+      <div className="flex justify-between py-[5px] border-b border-[var(--border-faint)] text-[13px]">
+        <span className="italic text-[var(--text-muted)]">Spoils of labour</span>
+        <span className="text-[12px] text-[var(--success)]" style={{ fontFamily: 'var(--font-title)' }}>
           +£{TREASURY.income.toLocaleString()}
         </span>
       </div>
 
       {TREASURY.expenses.map((e, i) => (
-        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--border-faint)', fontSize: 13 }}>
-          <span style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}>{e.label}</span>
-          <span style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: 12,
-            color: e.amount < -200 ? 'var(--danger)' : 'var(--warn)',
-          }}>
+        <div key={i} className="flex justify-between py-[5px] border-b border-[var(--border-faint)] text-[13px]">
+          <span className="italic text-[var(--text-muted)]">{e.label}</span>
+          <span
+            className={`text-[12px] ${e.amount < -200 ? 'text-[var(--danger)]' : 'text-[var(--warn)]'}`}
+            style={{ fontFamily: 'var(--font-title)' }}
+          >
             £{e.amount.toLocaleString()}
           </span>
         </div>
       ))}
 
-      <div style={{
-        marginTop: 8,
-        paddingTop: 8,
-        borderTop: '1px solid var(--border-mid)',
-        display: 'flex',
-        justifyContent: 'space-between',
-        fontFamily: 'var(--font-title)',
-        fontSize: 13,
-        color: 'var(--ice)',
-      }}>
+      <div className="mt-[8px] pt-[8px] border-t border-[var(--border-mid)] flex justify-between text-[13px] text-[var(--ice)]" style={{ fontFamily: 'var(--font-title)' }}>
         <span>Remaining gold</span>
         <span>£{total.toLocaleString()}</span>
       </div>

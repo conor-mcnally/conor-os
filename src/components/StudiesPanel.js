@@ -9,46 +9,25 @@ export default function StudiesPanel() {
       <div className="panel-title">Arcane Studies</div>
 
       {STUDIES.map((s, i) => (
-        <div key={s.id} style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '6px 0',
-          borderBottom: i < STUDIES.length - 1 ? '1px solid var(--border-faint)' : 'none',
-        }}>
-          {/* Hex sigil */}
-          <div style={{
-            width: 30, height: 30,
-            background: 'var(--bg-card)',
-            border: '1px solid var(--border-mid)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 14,
-            clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)',
-            flexShrink: 0,
-          }}>
+        <div key={s.id} className={`flex items-center gap-[10px] py-[6px] ${i < STUDIES.length - 1 ? 'border-b border-[var(--border-faint)]' : ''}`}>
+          <div
+            className="w-[30px] h-[30px] bg-[var(--bg-card)] border border-[var(--border-mid)] flex items-center justify-center text-[14px] flex-shrink-0"
+            style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }}
+          >
             {s.icon}
           </div>
 
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontStyle: 'italic', fontSize: 12, color: 'var(--text-main)', marginBottom: 2 }}>
-              {s.label}
-            </div>
-            <div style={{
-              fontFamily: 'var(--font-title)',
-              fontSize: 9,
-              letterSpacing: 1,
-              color: s.streak > 0 ? 'var(--gold-dim)' : 'var(--text-dim)',
-            }}>
+          <div className="flex-1 min-w-0">
+            <div className="italic text-[12px] text-[var(--text-main)] mb-[2px]">{s.label}</div>
+            <div
+              className={`text-[9px] tracking-[1px] ${s.streak > 0 ? 'text-[var(--gold-dim)]' : 'text-[var(--text-dim)]'}`}
+              style={{ fontFamily: 'var(--font-title)' }}
+            >
               {s.streak > 0 ? `${s.streak}-day vigil` : 'no vigil kept'}
             </div>
           </div>
 
-          <div style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: 12,
-            color: 'var(--ice)',
-            flexShrink: 0,
-          }}>
+          <div className="text-[12px] text-[var(--ice)] flex-shrink-0" style={{ fontFamily: 'var(--font-title)' }}>
             {s.progress}%
           </div>
         </div>

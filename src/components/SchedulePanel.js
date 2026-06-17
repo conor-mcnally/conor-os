@@ -12,41 +12,26 @@ export default function SchedulePanel() {
       <div className="panel-title">Today's Campaign · {today}</div>
 
       {SCHEDULE.map((slot, i) => (
-        <div key={i} style={{
-          display: 'flex',
-          gap: 10,
-          marginBottom: i < SCHEDULE.length - 1 ? 6 : 0,
-          alignItems: 'flex-start',
-        }}>
-          <div style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: 10,
-            color: slot.active ? 'var(--ice)' : 'var(--text-dim)',
-            minWidth: 38,
-            paddingTop: 4,
-            letterSpacing: 1,
-          }}>
+        <div key={i} className={`flex gap-[10px] items-start ${i < SCHEDULE.length - 1 ? 'mb-[6px]' : ''}`}>
+          <div
+            className={`text-[10px] min-w-[38px] pt-[4px] tracking-[1px] ${slot.active ? 'text-[var(--ice)]' : 'text-[var(--text-dim)]'}`}
+            style={{ fontFamily: 'var(--font-title)' }}
+          >
             {slot.time}
           </div>
-          <div style={{
-            flex: 1,
-            padding: '4px 9px',
-            background: slot.active ? 'rgba(40,70,110,0.3)' : 'rgba(18,28,44,0.5)',
-            borderLeft: `2px solid ${slot.active ? 'var(--ice)' : 'var(--border-main)'}`,
-            fontSize: 12,
-            color: slot.active ? 'var(--text-bright)' : 'var(--text-muted)',
-            fontStyle: 'italic',
-          }}>
+          <div
+            className={`flex-1 px-[9px] py-[4px] italic text-[12px] border-l-2 ${slot.active ? 'bg-[rgba(40,70,110,0.3)] border-[var(--ice)] text-[var(--text-bright)]' : 'bg-[rgba(18,28,44,0.5)] border-[var(--border-main)] text-[var(--text-muted)]'}`}
+          >
             {slot.active && (
-              <span style={{ color: 'var(--ice)', fontStyle: 'normal', fontWeight: 600, fontFamily: 'var(--font-title)', fontSize: 10 }}>
-                NOW →{' '}
+              <span className="text-[var(--ice)] not-italic font-semibold text-[10px]" style={{ fontFamily: 'var(--font-title)' }}>
+                NOW → {' '}
               </span>
             )}
-            <span style={{ color: slot.active ? 'var(--ice)' : 'var(--text-main)', fontStyle: 'normal', fontWeight: 600 }}>
+            <span className={`not-italic font-semibold ${slot.active ? 'text-[var(--ice)]' : 'text-[var(--text-main)]'}`}>
               {slot.label}
             </span>
             {slot.detail && (
-              <span style={{ color: slot.active ? 'var(--text-main)' : 'var(--text-muted)' }}>
+              <span className={slot.active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)]'}>
                 {' '}— {slot.detail}
               </span>
             )}

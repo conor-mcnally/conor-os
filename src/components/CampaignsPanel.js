@@ -9,16 +9,12 @@ export default function CampaignsPanel() {
       <div className="panel-title">Long Campaigns</div>
 
       {CAMPAIGNS.map((c, i) => (
-        <div key={c.id} style={{ marginBottom: i < CAMPAIGNS.length - 1 ? 12 : 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontStyle: 'italic', fontSize: 12, color: 'var(--text-main)' }}>
+        <div key={c.id} className={i < CAMPAIGNS.length - 1 ? 'mb-[12px]' : ''}>
+          <div className="flex justify-between mb-[4px]">
+            <span className="italic text-[12px] text-[var(--text-main)]">
               {c.label}
             </span>
-            <span style={{
-              fontFamily: 'var(--font-title)',
-              fontSize: 11,
-              color: 'var(--ice)',
-            }}>
+            <span className="text-[11px] text-[var(--ice)]" style={{ fontFamily: 'var(--font-title)' }}>
               {c.progress}%
             </span>
           </div>
