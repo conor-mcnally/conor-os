@@ -57,6 +57,10 @@ function migrate(state) {
       pay: income > 0 ? [{ id: newId(), date: `${treasury.month}-01`, amount: income }] : [],
     };
   }
+  // Paydays gained a `source` (Pay, Tips, Gift…); older ones were all pay
+  if (treasury.pay.some(p => !p.source)) {
+    treasury = { ...treasury, pay: treasury.pay.map(p => (p.source ? p : { ...p, source: 'Pay' })) };
+  }
   // v2 → v3: expenses gained `fixed`. Unchanged starting expenses take their
   // value from data.js; anything else stays fixed, as before.
   if (treasury.expenses.some(e => typeof e.fixed !== 'boolean')) {

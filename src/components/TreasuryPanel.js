@@ -11,22 +11,29 @@ function money(n) {
 }
 const sum = list => list.reduce((s, x) => s + x.amount, 0);
 
+const DEFAULT_SOURCES = ['Pay', 'Tips', 'Gift'];
+
 const SUBHEAD = 'flex items-baseline justify-between text-sm font-medium text-ink';
 const ROW = 'flex items-center justify-between gap-2 py-1.5 text-sm';
+const CHIP = 'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors';
 
-function PayForm({ month, onAdd, onClose }) {
+function PayForm({ month, sources, onAdd, onClose }) {
   const { first, last } = monthRange(month);
   const today = dateKey(new Date());
   const [date, setDate] = useState(today >= first && today <= last ? today : first);
   const [amount, setAmount] = useState('');
+  const [source, setSource] = useState('Pay');
+  const [custom, setCustom] = useState(null); // text while "Other" is picked
 
+  const chosen = custom !== null ? custom.trim() : source;
   const value = Number(amount);
-  const valid = amount.trim() !== '' && Number.isFinite(value) && value > 0 && date >= first && date <= last;
+  const valid = amount.trim() !== '' && Number.isFinite(value) && value > 0
+    && date >= first && date <= last && chosen !== '';
 
   const submit = (e) => {
     e.preventDefault();
     if (!valid) return;
-    onAdd({ date, amount: value });
+    onAdd({ date, amount: value, source: chosen });
     onClose();
   };
 
@@ -34,32 +41,67 @@ function PayForm({ month, onAdd, onClose }) {
     <form
       onSubmit={submit}
       onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
-      className="mt-2 flex items-center gap-1.5 rounded-lg bg-subtle p-2"
+      className="mt-2 space-y-2 rounded-lg bg-subtle p-2"
     >
-      <DateField value={date} onChange={setDate} min={first} max={last} aria-label="Pay date" className="w-[8.75rem]" />
-      <span className="text-ink-muted">£</span>
-      <TextField
-        value={amount}
-        onChange={setAmount}
-        inputMode="decimal"
-        placeholder="Amount"
-        aria-label="Pay amount"
-        autoFocus
-        className="w-0 flex-1 tabular-nums"
-      />
-      <button
-        type="submit"
-        disabled={!valid}
-        className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-40"
-      >
-        Add
-      </button>
+      <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Where it came from">
+        {sources.map(s => {
+          const on = custom === null && source === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => { setSource(s); setCustom(null); }}
+              className={`${CHIP} ${on ? 'bg-accent text-white' : 'bg-surface text-ink-muted hover:text-ink'}`}
+            >
+              {s}
+            </button>
+          );
+        })}
+        {custom === null ? (
+          <button type="button" onClick={() => setCustom('')} className={`${CHIP} bg-surface text-ink-muted hover:text-ink`}>
+            Other…
+          </button>
+        ) : (
+          <TextField
+            value={custom}
+            onChange={setCustom}
+            placeholder="e.g. Mum"
+            aria-label="Where it came from"
+            autoFocus
+            className="w-28 py-0.5 text-xs"
+          />
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <DateField value={date} onChange={setDate} min={first} max={last} aria-label="Date" className="w-[8.75rem]" />
+        <span className="text-ink-muted">£</span>
+        <TextField
+          value={amount}
+          onChange={setAmount}
+          inputMode="decimal"
+          placeholder="Amount"
+          aria-label="Amount"
+          autoFocus={custom === null}
+          className="w-0 flex-1 tabular-nums"
+        />
+        <button
+          type="submit"
+          disabled={!valid}
+          className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-40"
+        >
+          Add
+        </button>
+      </div>
     </form>
   );
 }
 
 export default function TreasuryPanel() {
   const [treasury, setTreasury] = useSection('treasury');
+  const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
 
@@ -68,6 +110,14 @@ export default function TreasuryPanel() {
   const paid = sum(pay);
   const spent = sum(treasury.expenses); // negative
   const remaining = paid + spent;
+
+  // Defaults first, then any source used before (this month or past months)
+  const pastSources = [...treasury.pay, ...archive.treasury.flatMap(m => m.pay ?? [])].map(p => p.source);
+  const sources = [...new Set([...DEFAULT_SOURCES, ...pastSources.filter(Boolean)])];
+
+  // Totals per source, in the order they first appear
+  const bySource = [...new Set(pay.map(p => p.source))]
+    .map(source => ({ source, total: sum(pay.filter(p => p.source === source)) }));
 
   const setList = (key, fn) => setTreasury(t => ({ ...t, [key]: fn(t[key]) }));
   const updateIn = (key, id, patch) => setList(key, list => list.map(x => (x.id === id ? { ...x, ...patch } : x)));
@@ -81,12 +131,17 @@ export default function TreasuryPanel() {
       editing={editing}
       onToggleEdit={() => setEditing(e => !e)}
     >
-      {/* ── Pay ─────────────────────────────── */}
+      {/* ── Money in ────────────────────────── */}
       <div className={SUBHEAD}>
         <span>Spoils of labour</span>
         <span className="font-semibold tabular-nums text-success">+{money(paid)}</span>
       </div>
 
+      {bySource.length > 1 && (
+        <p className="mt-0.5 text-xs text-ink-muted">
+          {bySource.map(({ source, total }) => `${source} ${money(total)}`).join(' · ')}
+        </p>
+      )}
       {pay.length === 0 && !logging && (
         <p className="mt-0.5 text-xs text-ink-faint">No pay logged yet this month</p>
       )}
@@ -100,31 +155,37 @@ export default function TreasuryPanel() {
                 onChange={date => updateIn('pay', p.id, { date })}
                 min={range.first}
                 max={range.last}
-                aria-label="Pay date"
+                aria-label="Date"
                 className="w-[8.75rem]"
               />
-              <span className="text-ink-muted">£</span>
+              <TextField
+                value={p.source}
+                onChange={source => updateIn('pay', p.id, { source })}
+                aria-label="Source"
+                className="w-16"
+              />
               <NumberField
                 min={0}
                 value={p.amount}
                 onChange={amount => updateIn('pay', p.id, { amount })}
-                aria-label="Pay amount"
+                aria-label="Amount"
                 className="w-0 flex-1 text-right"
               />
-              <RemoveButton label={`pay on ${shortDay(p.date)}`} onClick={() => removeFrom('pay', p.id)} />
+              <RemoveButton label={`${p.source} on ${shortDay(p.date)}`} onClick={() => removeFrom('pay', p.id)} />
             </div>
           ) : (
-            <div key={p.id} className="flex justify-between py-0.5 text-xs text-ink-muted">
-              <span>{shortDay(p.date)}</span>
+            <div key={p.id} className="flex gap-2 py-0.5 text-xs text-ink-muted">
+              <span className="w-[4.5rem] shrink-0">{shortDay(p.date)}</span>
+              <span className="flex-1 truncate">{p.source}</span>
               <span className="tabular-nums">+{money(p.amount)}</span>
             </div>
           )
         )}
       </div>
 
-      {logging ? (
-        <PayForm month={treasury.month} onAdd={addPay} onClose={() => setLogging(false)} />
-      ) : null}
+      {logging && (
+        <PayForm month={treasury.month} sources={sources} onAdd={addPay} onClose={() => setLogging(false)} />
+      )}
       <button
         type="button"
         onClick={() => setLogging(l => !l)}
@@ -154,9 +215,7 @@ export default function TreasuryPanel() {
                 onClick={() => updateIn('expenses', e.id, { fixed: !e.fixed })}
                 aria-pressed={e.fixed}
                 title={e.fixed ? 'Fixed: carried over every month' : 'Varies: resets to £0 each month'}
-                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${
-                  e.fixed ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'
-                }`}
+                className={`shrink-0 ${CHIP} ${e.fixed ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'}`}
               >
                 {e.fixed ? 'Fixed' : 'Varies'}
               </button>
@@ -213,7 +272,7 @@ export default function TreasuryPanel() {
             {remaining < 0 ? '−' : ''}{money(remaining)}
           </span>
         </div>
-        <div className="text-xs text-ink-muted">Pay so far minus this month's expenses</div>
+        <div className="text-xs text-ink-muted">Money in so far minus this month's expenses</div>
       </div>
     </Panel>
   );
