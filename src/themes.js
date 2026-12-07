@@ -44,6 +44,84 @@ export const THEMES = [
       noStreak:    'No vigil kept',
     },
   },
+  { id: 'paper', name: 'Paper' },
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    copy: {
+      titleBeforeName: () => '> hello, ',
+
+      habits:      'habits.log',
+      addHabit:    'add habit',
+      newHabit:    'new_habit',
+
+      health:      'health --today',
+      steps:       'steps',
+      sleep:       'sleep',
+      water:       'water',
+      calories:    'kcal_in',
+
+      schedule:    'cron',
+
+      tasks:       'todo.txt',
+      newTaskHint: 'type a task, press enter',
+
+      goals:       'goals --progress',
+      addGoal:     'add goal',
+      newGoal:     'new_goal',
+
+      money:       'ledger',
+      moneyIn:     'income',
+      logPay:      '+ log income',
+      expenses:    'expenses',
+      left:        'balance',
+      leftNote:    'income - expenses, this month',
+
+      learning:    'learn/',
+      addTopic:    'add topic',
+      newTopic:    'new_topic',
+      streak:      (days) => `streak=${days}d`,
+      noStreak:    'streak=0',
+    },
+  },
+  {
+    id: 'starship',
+    name: 'Starship',
+    copy: {
+      titleBeforeName: () => 'Captain ',
+
+      habits:      'Daily Protocols',
+      addHabit:    'Add protocol',
+      newHabit:    'New protocol',
+
+      health:      'Life Support',
+      sleep:       'Rest cycle',
+      water:       'Hydration',
+      calories:    'Fuel intake',
+
+      schedule:    'Mission Timeline',
+
+      tasks:       'Active Missions',
+      newTaskHint: 'Log a mission and press Enter',
+
+      goals:       'Long-Range Objectives',
+      addGoal:     'Add objective',
+      newGoal:     'New objective',
+
+      money:       "Ship's Ledger",
+      moneyIn:     'Credits in',
+      logPay:      '+ Log credits',
+      expenses:    'Running costs',
+      left:        'Credits remaining',
+      leftNote:    "Credits in so far, minus this month's running costs",
+
+      learning:    'Training Simulations',
+      addTopic:    'Add simulation',
+      newTopic:    'New simulation',
+      streak:      (days) => `${days}-day run`,
+      noStreak:    'No active run',
+    },
+  },
 ];
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';

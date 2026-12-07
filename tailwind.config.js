@@ -49,6 +49,15 @@ module.exports = {
         display: ['var(--font-display)'],  // header and panel titles
       },
 
+      // Corner rounding is set by the theme too (rounded-full stays a pill)
+      borderRadius: {
+        sm:      'var(--radius-sm)',
+        DEFAULT: 'var(--radius)',
+        md:      'var(--radius-md)',
+        lg:      'var(--radius-lg)',
+        xl:      'var(--radius-xl)',
+      },
+
       keyframes: {
         'fade-in': {
           from: { opacity: '0', transform: 'translateY(4px)' },
