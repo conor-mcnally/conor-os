@@ -17,7 +17,13 @@ const titleCase = s => s.toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.t
 // Extra Garmin-only stats shown under the cards
 const EXTRAS = [
   { label: 'Resting HR',   value: g => g.restingHr,   unit: 'bpm' },
-  { label: 'HRV',          value: g => g.hrv,          unit: 'ms', note: g => g.hrvStatus && titleCase(g.hrvStatus) },
+  {
+    // Last night's average, or the 7-day average if there's no reading from last night
+    label: 'HRV',
+    value: g => g.hrv ?? g.hrvWeekly,
+    unit: 'ms',
+    note: g => [g.hrv == null && '7-day avg', g.hrvStatus && titleCase(g.hrvStatus)].filter(Boolean).join(' · '),
+  },
   { label: 'Body Battery', value: g => g.bodyBattery },
   { label: 'Sleep score',  value: g => g.sleepScore },
   { label: 'Stress',       value: g => g.stress },

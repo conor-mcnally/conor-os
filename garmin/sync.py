@@ -102,6 +102,7 @@ def fetch(api: Garmin, day: str) -> dict:
         "sleepScore": _num(sleep_score),
         "restingHr": _num(summary.get("restingHeartRate")),
         "hrv": _num(hrv.get("lastNightAvg"), digits=0),
+        "hrvWeekly": _num(hrv.get("weeklyAvg"), digits=0),
         "hrvStatus": hrv.get("status"),
         "bodyBattery": _num(summary.get("bodyBatteryMostRecentValue")),
         "stress": _num(summary.get("averageStressLevel")),
