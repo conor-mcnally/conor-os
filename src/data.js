@@ -1,7 +1,10 @@
 // ============================================================
-//  CONOR/OS — DATA CONFIG
-//  Edit this file to update your dashboard content.
-//  No React knowledge needed — just change the values below.
+//  CONOR/OS — STARTING DATA
+//  This is what a brand-new dashboard starts with. After that,
+//  everything is edited on the dashboard itself and saved in
+//  the browser, so changes here won't show up on their own.
+//  To load this file again, use "Reset" in the footer
+//  (export a backup first if you want to keep your data).
 // ============================================================
 
 export const HERO = {
@@ -32,12 +35,12 @@ export const VITALS = {
 // --- SCHEDULE ---
 // time: display string, active: true for the current block
 export const SCHEDULE = [
-  { time: "VII",  label: "Dawn protocol", detail: "run & chronicle",     active: false },
-  { time: "IX",   label: "Deep craft",    detail: "forge the dashboard", active: false },
-  { time: "XII",  label: "Midday rest",   detail: "& wandering",         active: false },
-  { time: "XIV",  label: "Council of allies", detail: "client call",     active: true  },
-  { time: "XVI",  label: "Apprenticeship hour", detail: "learning block",active: false },
-  { time: "XIX",  label: "Evening vigil", detail: "wind-down",           active: false },
+  { id: 1, time: "VII",  label: "Dawn protocol",       detail: "run & chronicle",     active: false },
+  { id: 2, time: "IX",   label: "Deep craft",          detail: "forge the dashboard", active: false },
+  { id: 3, time: "XII",  label: "Midday rest",         detail: "& wandering",         active: false },
+  { id: 4, time: "XIV",  label: "Council of allies",   detail: "client call",         active: true  },
+  { id: 5, time: "XVI",  label: "Apprenticeship hour", detail: "learning block",      active: false },
+  { id: 6, time: "XIX",  label: "Evening vigil",       detail: "wind-down",           active: false },
 ];
 
 // --- QUESTS (tasks) ---
@@ -48,7 +51,7 @@ export const QUESTS = [
   { id: 2, label: "Dispatch payment to Liam",         priority: "urgent", done: false },
   { id: 3, label: "Review the treasury ledger",       priority: "low",    done: true  },
   { id: 4, label: "Seek the healer's counsel",        priority: "soon",   done: false },
-  { id: 5, label: "Rewrite the scrolls of record",   priority: "low",    done: false },
+  { id: 5, label: "Rewrite the scrolls of record",    priority: "low",    done: false },
   { id: 6, label: "Study chapters four and five",     priority: "low",    done: false },
 ];
 
@@ -63,13 +66,14 @@ export const CAMPAIGNS = [
 ];
 
 // --- TREASURY (finance) ---
+// expenses are negative amounts
 export const TREASURY = {
   month: "May",
   income: 3200,
   expenses: [
-    { label: "Keep & lodging",     amount: -900  },
-    { label: "Provisions",         amount: -280  },
-    { label: "Guild subscriptions",amount: -64   },
+    { id: 1, label: "Keep & lodging",      amount: -900 },
+    { id: 2, label: "Provisions",          amount: -280 },
+    { id: 3, label: "Guild subscriptions", amount: -64  },
   ],
 };
 

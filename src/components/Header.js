@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { HERO } from '../data';
+import { useSection } from '../store';
+import { InlineEdit } from './ui';
 
 export default function Header() {
+  const [hero, setHero] = useSection('hero');
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -27,10 +29,22 @@ export default function Header() {
         </div>
         <div>
           <h1 className="font-title text-[17px] font-semibold tracking-[3px] text-ice">
-            Chronicle of {HERO.name}
+            Chronicle of{' '}
+            <InlineEdit
+              value={hero.name}
+              onSave={name => setHero(h => ({ ...h, name }))}
+              label="your name"
+              inputClassName="w-40 font-title text-[15px] tracking-[2px]"
+            />
           </h1>
           <div className="text-[11px] italic tracking-[2px] text-ink-dim">
-            {HERO.title}
+            <InlineEdit
+              value={hero.title}
+              onSave={title => setHero(h => ({ ...h, title }))}
+              label="your title"
+              className="italic"
+              inputClassName="w-72 text-[11px] italic"
+            />
           </div>
         </div>
       </div>

@@ -22,21 +22,25 @@ Opens at `http://localhost:3000` in your browser.
 
 ---
 
-## Customising Your Dashboard
+## Using Your Dashboard
 
-**All your personal data lives in one file: `src/data.js`**
+Everything is edited on the dashboard itself and saved in your browser automatically.
 
-Open it and edit freely — no React knowledge needed:
+- **Daily actions** work straight away:
+  - tick quests
+  - click habit pips
+  - type a new quest and press Enter
+  - click a vital's number to log it
+  - click your name, your title or the motto to change them
+- **Everything else**: hit `edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle quest priority and bar colour, and so on. Hit `done` to go back.
+- **Footer**:
+  - `Export` downloads a JSON backup of everything.
+  - `Import` restores a backup.
+  - `Reset` goes back to the starting data.
 
-- `HERO` — your name and title
-- `HABITS` — your 7-day habit pips (true/false per day)
-- `VITALS` — steps, sleep, water, calories targets
-- `SCHEDULE` — your daily time blocks (set `active: true` for the current one)
-- `QUESTS` — your tasks (can also tick these off live in the UI)
-- `CAMPAIGNS` — long-term goals with progress %
-- `TREASURY` — income + expenses for the month
-- `STUDIES` — learning tracks with streak + progress
-- `MOTTO` — the quote in the footer
+Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.
+
+`src/data.js` holds the **starting data** for a fresh dashboard. Editing it won't change a dashboard that has already saved data; use `Reset` to reload from it.
 
 ---
 
@@ -45,16 +49,17 @@ Open it and edit freely — no React knowledge needed:
 ```
 tailwind.config.js         ← Skyrim palette, fonts, animations
 src/
-  data.js                  ← EDIT THIS — all your content
+  data.js                  ← starting data for a fresh dashboard
+  store.js                 ← saving/loading, backups
   index.css                ← font import + base styles
   App.js                   ← layout
   components/
-    ui.js                  ← shared Panel + ProgressBar
+    ui.js                  ← shared Panel, ProgressBar, form fields
     Header.js              ← live clock + title
     HabitsPanel.js         ← daily rites
     VitalsPanel.js         ← steps, sleep, water, calories
     SchedulePanel.js       ← today's time blocks
-    QuestsPanel.js         ← tasks (click diamond to tick off)
+    QuestsPanel.js         ← tasks + quick add
     CampaignsPanel.js      ← long-term goal bars
     TreasuryPanel.js       ← finance summary
     StudiesPanel.js        ← learning tracker
