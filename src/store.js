@@ -9,7 +9,7 @@
 // ============================================================
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
-import { applyTheme } from './themes';
+import { applyTheme, followSystemTheme } from './themes';
 import { dateKey, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
@@ -292,7 +292,10 @@ export function StoreProvider({ children }) {
   const now = useNow(60000);
 
   useEffect(() => { save(state); }, [state]);
-  useEffect(() => { applyTheme(state.theme); }, [state.theme]);
+  useEffect(() => {
+    applyTheme(state.theme);
+    return state.theme === 'system' ? followSystemTheme() : undefined;
+  }, [state.theme]);
 
   // Roll over to a new week / month if the app is left open past midnight
   useEffect(() => { setState(s => rollover(s, now)); }, [now]);

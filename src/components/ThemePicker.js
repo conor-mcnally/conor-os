@@ -4,7 +4,22 @@ import { THEMES } from '../themes';
 
 // A tiny dashboard card drawn in the given theme. Setting data-theme on the
 // element gives it that theme's colours and fonts, whatever the page is using.
+// 'system' shows light on the left half and dark on the right.
 function Preview({ id }) {
+  if (id === 'system') {
+    return (
+      <div aria-hidden className="relative">
+        <MiniCard id="light" />
+        <div className="absolute inset-0 [clip-path:inset(0_0_0_50%)]">
+          <MiniCard id="dark" />
+        </div>
+      </div>
+    );
+  }
+  return <MiniCard id={id} />;
+}
+
+function MiniCard({ id }) {
   return (
     <div data-theme={id} aria-hidden className="rounded-md border border-line bg-page p-1.5">
       <div className="rounded border border-line bg-surface p-1.5">
@@ -60,10 +75,10 @@ export default function ThemePicker() {
         <div
           role="dialog"
           aria-label="Choose a theme"
-          className="absolute right-0 top-full z-20 mt-2 w-80 rounded-xl border border-line bg-surface p-3 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl border border-line bg-surface p-3 shadow-lg"
         >
           <div className="mb-2 text-xs font-medium text-ink-muted">Theme</div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {THEMES.map(t => {
               const selected = t.id === current.id;
               return (

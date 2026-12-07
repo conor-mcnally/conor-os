@@ -8,7 +8,11 @@
       // Apply the saved theme before the page draws, so it doesn't flash the default
       try {
         var saved = JSON.parse(localStorage.getItem('conor-os'));
-        if (saved && saved.data && saved.data.theme) document.documentElement.dataset.theme = saved.data.theme;
+        var theme = saved && saved.data && saved.data.theme;
+        if (theme === 'system') {
+          theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        if (theme) document.documentElement.dataset.theme = theme;
       } catch (e) {}
     </script>
   </head>

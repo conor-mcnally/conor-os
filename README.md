@@ -34,7 +34,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
-- **Theme**: the button next to the clock opens a picker with a preview of each theme (Light, Dark, Skyrim).
+- **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark and Skyrim.
 - **Footer**:
   - `Export` downloads a JSON backup of everything.
   - `Import` restores a backup.
