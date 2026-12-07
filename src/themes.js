@@ -2,6 +2,7 @@
 // [data-theme="…"] block in themes.css.
 export const THEMES = [
   { id: 'light',  name: 'Light' },
+  { id: 'dark',   name: 'Dark' },
   { id: 'skyrim', name: 'Skyrim' },
 ];
 

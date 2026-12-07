@@ -34,7 +34,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
-- **Theme**: the button next to the clock switches between themes (Light and Skyrim right now).
+- **Theme**: the button next to the clock opens a picker with a preview of each theme (Light, Dark, Skyrim).
 - **Footer**:
   - `Export` downloads a JSON backup of everything.
   - `Import` restores a backup.
@@ -66,7 +66,7 @@ src/
   time.js                  ← date & time helpers
   index.css                ← font import + base styles
   themes.css               ← each theme's colours and fonts
-  themes.js                ← list of themes for the switch button
+  themes.js                ← list of themes shown in the picker
   App.js                   ← layout
   components/
     ui.js                  ← shared Panel, ProgressBar, form fields

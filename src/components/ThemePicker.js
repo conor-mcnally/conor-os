@@ -1,0 +1,92 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useSection } from '../store';
+import { THEMES } from '../themes';
+
+// A tiny dashboard card drawn in the given theme. Setting data-theme on the
+// element gives it that theme's colours and fonts, whatever the page is using.
+function Preview({ id }) {
+  return (
+    <div data-theme={id} aria-hidden className="rounded-md border border-line bg-page p-1.5">
+      <div className="rounded border border-line bg-surface p-1.5">
+        <div className="font-display text-[11px] font-semibold leading-none text-ink">Aa</div>
+        <div className="mt-1 font-sans text-[9px] leading-none text-ink-muted">Habits</div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-subtle">
+          <div className="h-full w-2/3 rounded-full bg-accent" />
+        </div>
+        <div className="mt-1.5 flex gap-1">
+          <span className="size-1.5 rounded-full bg-success" />
+          <span className="size-1.5 rounded-full bg-warn" />
+          <span className="size-1.5 rounded-full bg-danger" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ThemePicker() {
+  const [theme, setTheme] = useSection('theme');
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const current = THEMES.find(t => t.id === theme) ?? THEMES[0];
+
+  // Close on a click outside or Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (e) => { if (!box.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
+      >
+        <span aria-hidden className="text-sm leading-none">◐</span>
+        {current.name}
+        <span aria-hidden className="text-[10px]">▾</span>
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Choose a theme"
+          className="absolute right-0 top-full z-20 mt-2 w-80 rounded-xl border border-line bg-surface p-3 shadow-lg"
+        >
+          <div className="mb-2 text-xs font-medium text-ink-muted">Theme</div>
+          <div className="grid grid-cols-3 gap-2">
+            {THEMES.map(t => {
+              const selected = t.id === current.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => { setTheme(t.id); setOpen(false); }}
+                  aria-pressed={selected}
+                  className={`rounded-lg p-1.5 text-left ring-2 transition ${
+                    selected ? 'ring-accent' : 'ring-transparent hover:ring-line-strong'
+                  }`}
+                >
+                  <Preview id={t.id} />
+                  <div className="mt-1.5 flex items-center justify-between px-0.5 text-xs font-medium text-ink">
+                    {t.name}
+                    {selected && <span className="text-accent">✓</span>}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
