@@ -102,6 +102,19 @@ export function TimeField({ value, onChange, className = '', ...props }) {
   );
 }
 
+// Native date picker; value is "YYYY-MM-DD" or "".
+export function DateField({ value, onChange, className = '', ...props }) {
+  return (
+    <input
+      type="date"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className={`${FIELD} tabular-nums ${className}`}
+      {...props}
+    />
+  );
+}
+
 function toNumber(text, min, max) {
   if (text.trim() === '') return null;
   const n = Number(text);

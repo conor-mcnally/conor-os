@@ -12,7 +12,7 @@ import * as seed from './data';
 import { isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 2;
+const VERSION = 3;
 
 export function defaultState(now = new Date()) {
   // Deep copy so edits never mutate the seed data
@@ -44,9 +44,32 @@ function migrate(state) {
     time: /^\d{1,2}:\d{2}$/.test(slot.time ?? '') ? slot.time : romanToTime(slot.time) ?? '',
   }));
   // v1 → v2: treasury month was free text ("May"); now it's "2026-12"
-  const treasury = isMonthKey(state.treasury.month)
+  let treasury = isMonthKey(state.treasury.month)
     ? state.treasury
     : { ...state.treasury, month: monthKey(new Date()) };
+
+  // v2 → v3: one `income` number became a list of paydays. An existing
+  // income is kept as a single payday on the 1st so nothing is lost.
+  if (!Array.isArray(treasury.pay)) {
+    const { income, ...rest } = treasury;
+    treasury = {
+      ...rest,
+      pay: income > 0 ? [{ id: newId(), date: `${treasury.month}-01`, amount: income }] : [],
+    };
+  }
+  // v2 → v3: expenses gained `fixed`. Unchanged starting expenses take their
+  // value from data.js; anything else stays fixed, as before.
+  if (treasury.expenses.some(e => typeof e.fixed !== 'boolean')) {
+    treasury = {
+      ...treasury,
+      expenses: treasury.expenses.map(e => {
+        if (typeof e.fixed === 'boolean') return e;
+        const original = seed.TREASURY.expenses.find(s => s.id === e.id && s.label === e.label);
+        return { ...e, fixed: original ? original.fixed : true };
+      }),
+    };
+  }
+
   return { ...state, schedule, treasury };
 }
 
@@ -85,8 +108,13 @@ export function rollover(state, now = new Date()) {
   if (state.treasury.month !== month) {
     next = {
       ...next,
-      // Income and expenses carry over as next month's starting budget
-      treasury: { ...state.treasury, month },
+      // New month: no pay logged yet; fixed costs carry over, variable ones restart at £0
+      treasury: {
+        ...state.treasury,
+        month,
+        pay: [],
+        expenses: state.treasury.expenses.map(e => (e.fixed ? e : { ...e, amount: 0 })),
+      },
       archive: { ...next.archive, treasury: [...next.archive.treasury, state.treasury] },
     };
   }

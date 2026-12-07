@@ -67,14 +67,18 @@ export const CAMPAIGNS = [
 ];
 
 // --- TREASURY (finance) ---
-// expenses are negative amounts. The month is filled in automatically, and
-// income + expenses carry over into each new month.
+// The month is filled in automatically.
+// pay: each payday this month, e.g. { id, date: "2026-12-04", amount: 780 }.
+//   Starts empty every month (past months are kept in the archive).
+// expenses: amounts are negative.
+//   fixed: true  → same every month (rent, subscriptions), carried over as-is
+//   fixed: false → varies (shopping), reset to £0 each month
 export const TREASURY = {
-  income: 3200,
+  pay: [],
   expenses: [
-    { id: 1, label: "Keep & lodging",      amount: -900 },
-    { id: 2, label: "Provisions",          amount: -280 },
-    { id: 3, label: "Guild subscriptions", amount: -64  },
+    { id: 1, label: "Keep & lodging",      amount: -900, fixed: true  },
+    { id: 2, label: "Provisions",          amount: -280, fixed: false },
+    { id: 3, label: "Guild subscriptions", amount: -64,  fixed: true  },
   ],
 };
 

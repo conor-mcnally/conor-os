@@ -30,6 +30,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - tick quests
   - click habit pips
   - type a new quest and press Enter
+  - press `+ Log pay` in the Treasury on payday, and click an expense amount to update it
   - click a vital's number to log it
   - click your name, your title or the motto to change them
 - **Everything else**: hit `edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle quest priority and bar colour, and so on. Hit `done` to go back.
@@ -41,7 +42,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 **Follows the calendar automatically:**
 - **Schedule:** the block marked "Now" follows the clock.
 - **Habits:** pips run Monday to Sunday for the current week, with today highlighted. They clear every Monday.
-- **Treasury:** shows the current month. Income and expenses carry over into each new month as the starting budget.
+- **Treasury:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
 - **Archive:** each finished week of habits and month of treasury is kept in `archive`, which is included in exports.
 
 Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.

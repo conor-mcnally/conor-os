@@ -24,6 +24,21 @@ export function monthLabel(key) {
   return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 }
 
+// "2026-12" → { first: "2026-12-01", last: "2026-12-31" }
+export function monthRange(key) {
+  const [y, m] = key.split('-').map(Number);
+  return { first: `${key}-01`, last: dateKey(new Date(y, m, 0)) };
+}
+
+// "2026-12-04" → "Fri 4 Dec"
+export function shortDay(key) {
+  const [y, m, d] = String(key).split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return Number.isNaN(date.getTime())
+    ? key
+    : date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
 // "14:30" → 870 (minutes since midnight), or null if not a valid time
 export function toMinutes(time) {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time ?? '');
