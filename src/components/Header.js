@@ -1,19 +1,14 @@
 import React from 'react';
+import { useCopy } from '../copy';
 import { useSection } from '../store';
 import ThemePicker from './ThemePicker';
 import { useNow } from '../time';
 import { InlineEdit } from './ui';
 
-function greeting(hour) {
-  if (hour < 5) return 'Good night';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export default function Header() {
   const [hero, setHero] = useSection('hero');
   const time = useNow(1000);
+  const copy = useCopy();
 
   const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -29,7 +24,7 @@ export default function Header() {
         </div>
         <div>
           <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
-            {greeting(time.getHours())},{' '}
+            {copy.titleBeforeName(time.getHours())}
             <InlineEdit
               value={hero.name}
               onSave={name => setHero(h => ({ ...h, name }))}

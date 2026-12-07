@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useList } from '../store';
 import { Panel, RemoveButton, TextField } from './ui';
 
@@ -17,6 +18,7 @@ export default function QuestsPanel() {
   const [quests, { add, update, remove, setAll }] = useList('quests');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const copy = useCopy();
 
   const doneCount = quests.filter(q => q.done).length;
 
@@ -38,7 +40,7 @@ export default function QuestsPanel() {
 
   return (
     <Panel
-      title="Tasks"
+      title={copy.tasks}
       aside={`${doneCount}/${quests.length} done`}
       delay={0.2}
       editing={editing}
@@ -95,7 +97,7 @@ export default function QuestsPanel() {
         <TextField
           value={draft}
           onChange={setDraft}
-          placeholder="Add a task and press Enter"
+          placeholder={copy.newTaskHint}
           aria-label="New task"
           className="w-full"
         />

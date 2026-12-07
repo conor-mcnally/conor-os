@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useSection } from '../store';
 import { ago, useGarmin } from '../garmin';
 import { InlineEdit, NumberField, Panel, ProgressBar } from './ui';
 
 // `garmin` picks the card's value out of today's Garmin data (null = not available).
 // Calories eaten stays manual: Garmin tracks calories burned, not eaten.
+// `key` is both the vitals entry and its label in copy.js
 const CARDS = [
-  { key: 'steps',    label: 'Steps',       garmin: g => g.steps },
-  { key: 'sleep',    label: 'Sleep',       garmin: g => g.sleepHours },
-  { key: 'water',    label: 'Water',       garmin: g => (g.waterLitres > 0 ? g.waterLitres : null) },
-  { key: 'calories', label: 'Calories eaten' },
+  { key: 'steps',    garmin: g => g.steps },
+  { key: 'sleep',    garmin: g => g.sleepHours },
+  { key: 'water',    garmin: g => (g.waterLitres > 0 ? g.waterLitres : null) },
+  { key: 'calories' },
 ];
 
 const titleCase = s => s.toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
@@ -139,6 +141,7 @@ export default function VitalsPanel() {
   const [vitals, setVitals] = useSection('vitals');
   const [editing, setEditing] = useState(false);
   const garmin = useGarmin();
+  const copy = useCopy();
   const g = garmin.data; // today's Garmin numbers, or null
 
   const setField = (key, field, value) =>
@@ -147,12 +150,12 @@ export default function VitalsPanel() {
   const extras = g ? EXTRAS.filter(x => x.value(g) != null) : [];
 
   return (
-    <Panel title="Health" delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title={copy.health} delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="grid grid-cols-2 gap-2">
-        {CARDS.map(({ key, label, garmin: pick }) => (
+        {CARDS.map(({ key, garmin: pick }) => (
           <VitalCard
             key={key}
-            label={label}
+            label={copy[key]}
             {...vitals[key]}
             fromGarmin={g && pick ? pick(g) ?? null : null}
             editing={editing}

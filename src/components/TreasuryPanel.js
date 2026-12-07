@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
 import { AddButton, DateField, InlineEdit, NumberField, Panel, RemoveButton, TextField } from './ui';
@@ -104,6 +105,7 @@ export default function TreasuryPanel() {
   const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
+  const copy = useCopy();
 
   const range = monthRange(treasury.month);
   const pay = [...treasury.pay].sort((a, b) => a.date.localeCompare(b.date));
@@ -126,14 +128,14 @@ export default function TreasuryPanel() {
 
   return (
     <Panel
-      title={`Money · ${monthLabel(treasury.month)}`}
+      title={`${copy.money} · ${monthLabel(treasury.month)}`}
       delay={0.3}
       editing={editing}
       onToggleEdit={() => setEditing(e => !e)}
     >
       {/* ── Money in ────────────────────────── */}
       <div className={SUBHEAD}>
-        <span>Money in</span>
+        <span>{copy.moneyIn}</span>
         <span className="font-semibold tabular-nums text-success">+{money(paid)}</span>
       </div>
 
@@ -191,12 +193,12 @@ export default function TreasuryPanel() {
         onClick={() => setLogging(l => !l)}
         className="mt-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
       >
-        {logging ? 'Cancel' : '+ Log pay'}
+        {logging ? 'Cancel' : copy.logPay}
       </button>
 
       {/* ── Expenses ────────────────────────── */}
       <div className={`${SUBHEAD} mt-3 border-t border-line pt-3`}>
-        <span>Expenses</span>
+        <span>{copy.expenses}</span>
         <span className="font-semibold tabular-nums text-ink-muted">−{money(spent)}</span>
       </div>
 
@@ -267,12 +269,12 @@ export default function TreasuryPanel() {
       {/* ── Total ───────────────────────────── */}
       <div className="mt-3 rounded-lg bg-subtle px-3 py-2">
         <div className="flex justify-between text-sm font-semibold text-ink">
-          <span>Left this month</span>
+          <span>{copy.left}</span>
           <span className={`tabular-nums ${remaining < 0 ? 'text-danger' : ''}`}>
             {remaining < 0 ? '−' : ''}{money(remaining)}
           </span>
         </div>
-        <div className="text-xs text-ink-muted">Money in so far minus this month's expenses</div>
+        <div className="text-xs text-ink-muted">{copy.leftNote}</div>
       </div>
     </Panel>
   );

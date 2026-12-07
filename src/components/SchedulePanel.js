@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useList } from '../store';
 import { toMinutes, useNow } from '../time';
 import { AddButton, Panel, RemoveButton, TextField, TimeField } from './ui';
@@ -73,6 +74,7 @@ export default function SchedulePanel() {
   const [schedule, { add, update, remove, setAll }] = useList('schedule');
   const [editing, setEditing] = useState(false);
   const now = useNow(15000);
+  const copy = useCopy();
 
   const today = now.toLocaleDateString('en-GB', { weekday: 'long' });
   const sorted = [...schedule].sort(byTime);
@@ -86,7 +88,7 @@ export default function SchedulePanel() {
   };
 
   return (
-    <Panel title={`Schedule · ${today}`} delay={0.15} editing={editing} onToggleEdit={toggleEdit}>
+    <Panel title={`${copy.schedule} · ${today}`} delay={0.15} editing={editing} onToggleEdit={toggleEdit}>
       <div className="space-y-1.5">
         {editing
           ? schedule.map(slot => (

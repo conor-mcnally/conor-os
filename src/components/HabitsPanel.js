@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useList, useSection } from '../store';
 import { dayIndex, useNow } from '../time';
 import { AddButton, Panel, RemoveButton, TextField } from './ui';
@@ -33,6 +34,7 @@ export default function HabitsPanel() {
   const [habits, { add, update, remove }] = useList('habits');
   const [week] = useSection('habitsWeek');
   const [editing, setEditing] = useState(false);
+  const copy = useCopy();
   const today = dayIndex(useNow(60000));
 
   const togglePip = (id, day) =>
@@ -40,7 +42,7 @@ export default function HabitsPanel() {
 
   return (
     <Panel
-      title="Habits"
+      title={copy.habits}
       aside={`Week of ${shortDate(week)}`}
       delay={0.05}
       editing={editing}
@@ -92,8 +94,8 @@ export default function HabitsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New habit', pips: Array(7).fill(false) })}>
-          Add habit
+        <AddButton onClick={() => add({ label: copy.newHabit, pips: Array(7).fill(false) })}>
+          {copy.addHabit}
         </AddButton>
       )}
     </Panel>

@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useList } from '../store';
 import { AddButton, BAR_COLORS, ColorSwatch, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
 
 export default function CampaignsPanel() {
   const [campaigns, { add, update, remove }] = useList('campaigns');
   const [editing, setEditing] = useState(false);
+  const copy = useCopy();
 
   const cycleColor = (c) =>
     update(c.id, { color: BAR_COLORS[(BAR_COLORS.indexOf(c.color) + 1) % BAR_COLORS.length] });
 
   return (
-    <Panel title="Goals" delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title={copy.goals} delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="space-y-3.5">
         {campaigns.map(c => (
           <div key={c.id}>
@@ -46,8 +48,8 @@ export default function CampaignsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New goal', progress: 0, color: 'ice' })}>
-          Add goal
+        <AddButton onClick={() => add({ label: copy.newGoal, progress: 0, color: 'ice' })}>
+          {copy.addGoal}
         </AddButton>
       )}
     </Panel>

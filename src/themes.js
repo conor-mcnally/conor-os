@@ -1,10 +1,49 @@
 // The themes you can pick. Each id (apart from 'system') needs a matching
 // [data-theme="…"] block in themes.css.
+//
+// `copy` (optional) renames the app's own labels while the theme is picked;
+// see src/copy.js for everything that can be renamed.
 export const THEMES = [
   { id: 'system', name: 'System' }, // follows the computer's light / dark setting
   { id: 'light',  name: 'Light' },
   { id: 'dark',   name: 'Dark' },
-  { id: 'skyrim', name: 'Skyrim' },
+  {
+    id: 'skyrim',
+    name: 'Skyrim',
+    copy: {
+      titleBeforeName: () => 'Chronicle of ',
+
+      habits:      'Daily Rites',
+      addHabit:    'Add rite',
+      newHabit:    'New rite',
+
+      health:      'Vitals & Endurance',
+      sleep:       'Slumber',
+      calories:    'Nourishment',
+
+      schedule:    "Today's Campaign",
+
+      tasks:       'Active Quests',
+      newTaskHint: 'Add a quest and press Enter',
+
+      goals:       'Long Campaigns',
+      addGoal:     'Add campaign',
+      newGoal:     'New campaign',
+
+      money:       'Treasury',
+      moneyIn:     'Spoils of labour',
+      logPay:      '+ Claim spoils',
+      expenses:    'Upkeep',
+      left:        'Remaining gold',
+      leftNote:    "Spoils so far, less this month's upkeep",
+
+      learning:    'Arcane Studies',
+      addTopic:    'Add study',
+      newTopic:    'New study',
+      streak:      (days) => `${days}-day vigil`,
+      noStreak:    'No vigil kept',
+    },
+  },
 ];
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';

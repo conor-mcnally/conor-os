@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCopy } from '../copy';
 import { useList } from '../store';
 import { AddButton, NumberField, Panel, RemoveButton, TextField } from './ui';
 
@@ -45,6 +46,7 @@ function StudyEditor({ study, onChange, onRemove }) {
 }
 
 function StudyView({ study }) {
+  const copy = useCopy();
   return (
     <div className="flex items-center gap-3 py-2">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg">
@@ -54,7 +56,7 @@ function StudyView({ study }) {
       <div className="min-w-0 flex-1">
         <div className="text-sm text-ink">{study.label}</div>
         <div className={`text-xs ${study.streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
-          {study.streak > 0 ? `${study.streak}-day streak` : 'No streak yet'}
+          {study.streak > 0 ? copy.streak(study.streak) : copy.noStreak}
         </div>
       </div>
 
@@ -66,9 +68,10 @@ function StudyView({ study }) {
 export default function StudiesPanel() {
   const [studies, { add, update, remove }] = useList('studies');
   const [editing, setEditing] = useState(false);
+  const copy = useCopy();
 
   return (
-    <Panel title="Learning" delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title={copy.learning} delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="divide-y divide-line">
         {studies.map(s =>
           editing ? (
@@ -85,8 +88,8 @@ export default function StudiesPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New topic', streak: 0, progress: 0, icon: '📚' })}>
-          Add topic
+        <AddButton onClick={() => add({ label: copy.newTopic, streak: 0, progress: 0, icon: '📚' })}>
+          {copy.addTopic}
         </AddButton>
       )}
     </Panel>
