@@ -1,0 +1,75 @@
+/* ============================================================
+   THEMES
+   Each theme fills in the same variables. Colours are "R G B".
+   To add a theme: copy a block, change the values, and add it
+   to the list in src/themes.js.
+   ============================================================ */
+
+/* ── Light (default) ───────────────────────────────────────── */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --page:        245 245 244;
+  --surface:     255 255 255;
+  --subtle:      244 243 241;
+  --line:        231 229 228;
+  --line-strong: 214 211 209;
+
+  --ink:         28 25 23;
+  --ink-muted:   87 83 78;
+  --ink-faint:   120 113 108;
+
+  --accent:      79 70 229;
+  --accent-soft: 238 242 255;
+  --on-accent:   255 255 255;
+
+  --success:     21 128 61;   --success-soft: 240 253 244;
+  --warn:        180 83 9;    --warn-soft:    255 251 235;
+  --danger:      185 28 28;   --danger-soft:  254 242 242;
+
+  --bar-ice:     59 130 246;
+  --bar-fire:    249 115 22;
+  --bar-void:    139 92 246;
+  --bar-storm:   20 184 166;
+  --bar-gold:    251 191 36;
+
+  --font-body:    'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --card-shadow:  0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ── Skyrim ────────────────────────────────────────────────── */
+/* The original dark look, with brighter text so it stays readable */
+[data-theme="skyrim"] {
+  color-scheme: dark;
+  font-size: 17px; /* Crimson Pro runs small, so everything scales up a touch */
+
+  --page:        11 15 21;
+  --surface:     15 22 33;
+  --subtle:      20 31 48;
+  --line:        30 48 72;
+  --line-strong: 42 63 88;
+
+  --ink:         200 205 216;
+  --ink-muted:   138 170 191;
+  --ink-faint:   106 136 160;
+
+  --accent:      106 170 216;
+  --accent-soft: 25 42 60;
+  --on-accent:   11 15 21;
+
+  --success:     95 176 138;  --success-soft: 20 40 34;
+  --warn:        201 160 82;  --warn-soft:    40 34 20;
+  --danger:      216 100 74;  --danger-soft:  48 22 18;
+
+  --bar-ice:     74 128 184;
+  --bar-fire:    176 72 40;
+  --bar-void:    122 68 192;
+  --bar-storm:   56 136 200;
+  --bar-gold:    176 136 64;
+
+  --font-body:    'Crimson Pro', Georgia, serif;
+  --font-display: 'Cinzel', Georgia, serif;
+  --card-shadow:  none;
+}

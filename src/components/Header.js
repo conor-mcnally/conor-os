@@ -1,7 +1,33 @@
 import React from 'react';
 import { useSection } from '../store';
+import { THEMES } from '../themes';
 import { useNow } from '../time';
 import { InlineEdit } from './ui';
+
+function greeting(hour) {
+  if (hour < 5) return 'Good night';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+// Cycles through the themes in themes.js
+function ThemeButton() {
+  const [theme, setTheme] = useSection('theme');
+  const index = Math.max(0, THEMES.findIndex(t => t.id === theme));
+  const next = THEMES[(index + 1) % THEMES.length];
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(next.id)}
+      title={`Switch to the ${next.name} theme`}
+      className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink"
+    >
+      <span aria-hidden className="text-sm leading-none">◐</span>
+      {THEMES[index].name}
+    </button>
+  );
+}
 
 export default function Header() {
   const [hero, setHero] = useSection('hero');
@@ -16,12 +42,12 @@ export default function Header() {
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-lg font-semibold text-white">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-accent font-display text-lg font-semibold text-on-accent">
           {hero.name.charAt(0).toUpperCase()}
         </div>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">
-            Chronicle of{' '}
+          <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
+            {greeting(time.getHours())},{' '}
             <InlineEdit
               value={hero.name}
               onSave={name => setHero(h => ({ ...h, name }))}
@@ -33,16 +59,19 @@ export default function Header() {
             <InlineEdit
               value={hero.title}
               onSave={title => setHero(h => ({ ...h, title }))}
-              label="your title"
+              label="your subtitle"
               inputClassName="w-80"
             />
           </div>
         </div>
       </div>
 
-      <div className="text-right">
-        <div className="text-xl font-semibold tabular-nums text-ink">{timeStr}</div>
-        <div className="text-sm text-ink-muted">{dateStr}</div>
+      <div className="flex items-center gap-4">
+        <ThemeButton />
+        <div className="text-right">
+          <div className="font-display text-xl font-semibold tabular-nums text-ink">{timeStr}</div>
+          <div className="text-sm text-ink-muted">{dateStr}</div>
+        </div>
       </div>
     </header>
   );

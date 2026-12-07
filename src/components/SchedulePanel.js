@@ -30,7 +30,7 @@ function SlotView({ slot, state }) {
         } ${state === 'past' ? 'opacity-60' : ''}`}
       >
         {active && (
-          <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">
+          <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">
             Now
           </span>
         )}
@@ -86,7 +86,7 @@ export default function SchedulePanel() {
   };
 
   return (
-    <Panel title={`Today's Campaign · ${today}`} delay={0.15} editing={editing} onToggleEdit={toggleEdit}>
+    <Panel title={`Schedule · ${today}`} delay={0.15} editing={editing} onToggleEdit={toggleEdit}>
       <div className="space-y-1.5">
         {editing
           ? schedule.map(slot => (

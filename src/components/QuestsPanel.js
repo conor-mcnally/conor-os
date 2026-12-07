@@ -38,7 +38,7 @@ export default function QuestsPanel() {
 
   return (
     <Panel
-      title="Active Quests"
+      title="Tasks"
       aside={`${doneCount}/${quests.length} done`}
       delay={0.2}
       editing={editing}
@@ -52,7 +52,7 @@ export default function QuestsPanel() {
               onClick={() => update(quest.id, { done: !quest.done })}
               title="Toggle complete"
               aria-label={`Mark "${quest.label}" as ${quest.done ? 'not done' : 'done'}`}
-              className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold text-white transition-colors ${
+              className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold text-on-accent transition-colors ${
                 quest.done ? 'border-success bg-success' : 'border-line-strong hover:border-accent'
               }`}
             >
@@ -64,14 +64,14 @@ export default function QuestsPanel() {
                 <TextField
                   value={quest.label}
                   onChange={label => update(quest.id, { label })}
-                  aria-label="Quest"
+                  aria-label="Task"
                   className="flex-1"
                 />
                 <button
                   type="button"
                   onClick={() => cyclePriority(quest)}
                   title="Change priority"
-                  className={`${BADGE_CLASS} ${BADGE[quest.priority]} ring-1 ring-inset ring-black/10 hover:opacity-80`}
+                  className={`${BADGE_CLASS} ${BADGE[quest.priority]} ring-1 ring-inset ring-line-strong hover:opacity-80`}
                 >
                   {quest.priority}
                 </button>
@@ -95,8 +95,8 @@ export default function QuestsPanel() {
         <TextField
           value={draft}
           onChange={setDraft}
-          placeholder="Add a quest and press Enter"
-          aria-label="New quest"
+          placeholder="Add a task and press Enter"
+          aria-label="New task"
           className="w-full"
         />
       </form>

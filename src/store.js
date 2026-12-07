@@ -9,10 +9,11 @@
 // ============================================================
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
+import { applyTheme } from './themes';
 import { dateKey, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 4;
+const VERSION = 5;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -30,6 +31,7 @@ export function defaultState(now = new Date()) {
     treasury:   seed.TREASURY,
     studies:    seed.STUDIES,
     motto:      seed.MOTTO,
+    theme:      'light',
     archive:    EMPTY_ARCHIVE,           // past days, weeks and months
   }));
   state.treasury.month = monthKey(now);
@@ -37,6 +39,64 @@ export function defaultState(now = new Date()) {
 }
 
 const SECTIONS = Object.keys(defaultState());
+
+// v4 → v5: the original starting text was Skyrim-themed. Items still using
+// it get the plain version from data.js; anything you've changed is left alone.
+// { section: { id: { field: [old text, new text] } } }
+const RETEXT = {
+  habits: {
+    1: { label: ['Dawn run', 'Morning run'] },
+    3: { label: ['Study tome', 'Study'] },
+    4: { label: ['Temperance', 'No alcohol'] },
+    5: { label: ['Chronicle', 'Journal'] },
+  },
+  schedule: {
+    1: { label: ['Dawn protocol', 'Morning routine'], detail: ['run & chronicle', 'run & journal'] },
+    2: { label: ['Deep craft', 'Deep work'], detail: ['forge the dashboard', 'build the dashboard'] },
+    3: { label: ['Midday rest', 'Lunch'], detail: ['& wandering', 'and a walk'] },
+    4: { label: ['Council of allies', 'Meetings'] },
+    5: { label: ['Apprenticeship hour', 'Learning'], detail: ['learning block', 'study block'] },
+    6: { label: ['Evening vigil', 'Evening'], detail: ['wind-down', 'wind down'] },
+  },
+  quests: {
+    1: { label: ['Finish the dashboard artefact', 'Finish the dashboard'] },
+    2: { label: ['Dispatch payment to Liam', 'Send payment to Liam'] },
+    3: { label: ['Review the treasury ledger', "Review this month's budget"] },
+    4: { label: ["Seek the healer's counsel", "Book a doctor's appointment"] },
+    5: { label: ['Rewrite the scrolls of record', 'Tidy up my records'] },
+    6: { label: ['Study chapters four and five', 'Study chapters 4 and 5'] },
+  },
+  campaigns: {
+    1: { label: ['Build the war chest — £10k', 'Save £10k'] },
+    2: { label: ['Conquer the half-marathon', 'Run a half-marathon'] },
+    3: { label: ['Launch the side venture', 'Launch the side project'] },
+    4: { label: ['Master the arcane React arts', 'Get good at React'] },
+  },
+  studies: {
+    1: { label: ['React mastery', 'React'] },
+    2: { label: ['Market divination', 'Investing'] },
+    3: { label: ['Strength doctrine', 'Strength training'] },
+  },
+  expenses: {
+    1: { label: ['Keep & lodging', 'Rent'] },
+    2: { label: ['Provisions', 'Groceries'] },
+    3: { label: ['Guild subscriptions', 'Subscriptions'] },
+  },
+};
+const OLD_HERO_TITLE = 'Dovahkiin of the Northern Reaches';
+const OLD_MOTTO = 'There is no greater glory than to forge your own path.';
+
+function retext(list, table) {
+  return list.map(item => {
+    const change = table[item.id];
+    if (!change) return item;
+    const patch = {};
+    for (const [field, [from, to]] of Object.entries(change)) {
+      if (item[field] === from) patch[field] = to;
+    }
+    return { ...item, ...patch };
+  });
+}
 
 // Bring data saved by older versions up to date.
 function migrate(state) {
@@ -60,6 +120,10 @@ function migrate(state) {
       pay: income > 0 ? [{ id: newId(), date: `${treasury.month}-01`, amount: income }] : [],
     };
   }
+  // v4 → v5: the starting text dropped its Skyrim wording (expenses here,
+  // so the `fixed` lookup below finds them by their new names)
+  treasury = { ...treasury, expenses: retext(treasury.expenses, RETEXT.expenses) };
+
   // Paydays gained a `source` (Pay, Tips, Gift…); older ones were all pay
   if (treasury.pay.some(p => !p.source)) {
     treasury = { ...treasury, pay: treasury.pay.map(p => (p.source ? p : { ...p, source: 'Pay' })) };
@@ -84,7 +148,19 @@ function migrate(state) {
     : state.vitals;
   const archive = { ...EMPTY_ARCHIVE, ...state.archive };
 
-  return { ...state, schedule, treasury, vitals, archive };
+  return {
+    ...state,
+    hero: state.hero.title === OLD_HERO_TITLE ? { ...state.hero, title: seed.HERO.title } : state.hero,
+    motto: state.motto === OLD_MOTTO ? seed.MOTTO : state.motto,
+    habits: retext(state.habits, RETEXT.habits),
+    schedule: retext(schedule, RETEXT.schedule),
+    quests: retext(state.quests, RETEXT.quests),
+    campaigns: retext(state.campaigns, RETEXT.campaigns),
+    studies: retext(state.studies, RETEXT.studies),
+    treasury,
+    vitals,
+    archive,
+  };
 }
 
 // Start-of-day vitals: logged values back to zero, targets and units kept
@@ -216,6 +292,7 @@ export function StoreProvider({ children }) {
   const now = useNow(60000);
 
   useEffect(() => { save(state); }, [state]);
+  useEffect(() => { applyTheme(state.theme); }, [state.theme]);
 
   // Roll over to a new week / month if the app is left open past midnight
   useEffect(() => { setState(s => rollover(s, now)); }, [now]);

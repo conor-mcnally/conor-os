@@ -40,7 +40,7 @@ export default function HabitsPanel() {
 
   return (
     <Panel
-      title="Daily Rites"
+      title="Habits"
       aside={`Week of ${shortDate(week)}`}
       delay={0.05}
       editing={editing}
@@ -92,8 +92,8 @@ export default function HabitsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New rite', pips: Array(7).fill(false) })}>
-          Add rite
+        <AddButton onClick={() => add({ label: 'New habit', pips: Array(7).fill(false) })}>
+          Add habit
         </AddButton>
       )}
     </Panel>

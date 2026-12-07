@@ -4,12 +4,12 @@ import { ago, useGarmin } from '../garmin';
 import { InlineEdit, NumberField, Panel, ProgressBar } from './ui';
 
 // `garmin` picks the card's value out of today's Garmin data (null = not available).
-// Nourishment stays manual: Garmin tracks calories burned, not eaten.
+// Calories eaten stays manual: Garmin tracks calories burned, not eaten.
 const CARDS = [
   { key: 'steps',    label: 'Steps',       garmin: g => g.steps },
-  { key: 'sleep',    label: 'Slumber',     garmin: g => g.sleepHours },
+  { key: 'sleep',    label: 'Sleep',       garmin: g => g.sleepHours },
   { key: 'water',    label: 'Water',       garmin: g => (g.waterLitres > 0 ? g.waterLitres : null) },
-  { key: 'calories', label: 'Nourishment' },
+  { key: 'calories', label: 'Calories eaten' },
 ];
 
 const titleCase = s => s.toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
@@ -31,7 +31,7 @@ const EXTRAS = [
 
 const format = n => (n >= 1000 ? n.toLocaleString() : n);
 
-// Sleep score line on the Slumber card: from Garmin if it has it, otherwise typed in
+// Sleep score line on the Sleep card: from Garmin if it has it, otherwise typed in
 function SleepScore({ score, fromGarmin, onSave }) {
   if (fromGarmin != null) {
     return <span className="font-medium text-ink">Score {fromGarmin}</span>;
@@ -147,7 +147,7 @@ export default function VitalsPanel() {
   const extras = g ? EXTRAS.filter(x => x.value(g) != null) : [];
 
   return (
-    <Panel title="Vitals & Endurance" delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title="Health" delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="grid grid-cols-2 gap-2">
         {CARDS.map(({ key, label, garmin: pick }) => (
           <VitalCard

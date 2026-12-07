@@ -10,7 +10,7 @@ export default function CampaignsPanel() {
     update(c.id, { color: BAR_COLORS[(BAR_COLORS.indexOf(c.color) + 1) % BAR_COLORS.length] });
 
   return (
-    <Panel title="Long Campaigns" delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title="Goals" delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="space-y-3.5">
         {campaigns.map(c => (
           <div key={c.id}>
@@ -19,7 +19,7 @@ export default function CampaignsPanel() {
                 <TextField
                   value={c.label}
                   onChange={label => update(c.id, { label })}
-                  aria-label="Campaign"
+                  aria-label="Goal"
                   className="flex-1"
                 />
                 <NumberField
@@ -46,8 +46,8 @@ export default function CampaignsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New campaign', progress: 0, color: 'ice' })}>
-          Add campaign
+        <AddButton onClick={() => add({ label: 'New goal', progress: 0, color: 'ice' })}>
+          Add goal
         </AddButton>
       )}
     </Panel>

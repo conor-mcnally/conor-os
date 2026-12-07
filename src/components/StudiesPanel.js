@@ -15,7 +15,7 @@ function StudyEditor({ study, onChange, onRemove }) {
         <TextField
           value={study.label}
           onChange={label => onChange({ label })}
-          aria-label="Study"
+          aria-label="Topic"
           className="flex-1"
         />
         <RemoveButton label={study.label} onClick={onRemove} />
@@ -54,7 +54,7 @@ function StudyView({ study }) {
       <div className="min-w-0 flex-1">
         <div className="text-sm text-ink">{study.label}</div>
         <div className={`text-xs ${study.streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
-          {study.streak > 0 ? `${study.streak}-day vigil` : 'No vigil kept'}
+          {study.streak > 0 ? `${study.streak}-day streak` : 'No streak yet'}
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export default function StudiesPanel() {
   const [editing, setEditing] = useState(false);
 
   return (
-    <Panel title="Arcane Studies" delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title="Learning" delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
       <div className="divide-y divide-line">
         {studies.map(s =>
           editing ? (
@@ -85,8 +85,8 @@ export default function StudiesPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: 'New study', streak: 0, progress: 0, icon: '📜' })}>
-          Add study
+        <AddButton onClick={() => add({ label: 'New topic', streak: 0, progress: 0, icon: '📚' })}>
+          Add topic
         </AddButton>
       )}
     </Panel>

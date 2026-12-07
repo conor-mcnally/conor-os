@@ -7,10 +7,10 @@ import React, { useEffect, useRef, useState } from 'react';
 export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, children }) {
   return (
     <section
-      className="animate-fade-in rounded-xl border border-line bg-surface p-4 shadow-sm"
+      className="animate-fade-in rounded-xl border border-line bg-surface p-4 shadow-[var(--card-shadow)]"
       style={{ animationDelay: `${delay}s` }}
     >
-      <h2 className="mb-3 flex items-center gap-3 text-sm font-semibold text-ink">
+      <h2 className="mb-3 flex items-center gap-3 font-display text-sm font-semibold text-ink">
         <span className="flex-1">{title}</span>
         {aside != null && <span className="text-xs font-medium text-ink-muted">{aside}</span>}
         {onToggleEdit && (
@@ -18,7 +18,7 @@ export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, 
             type="button"
             onClick={onToggleEdit}
             className={`rounded-md px-2 py-0.5 text-xs font-medium transition-colors ${
-              editing ? 'bg-accent text-white hover:bg-accent/90' : 'text-ink-muted hover:bg-subtle hover:text-ink'
+              editing ? 'bg-accent font-sans text-on-accent hover:bg-accent/90' : 'font-sans text-ink-muted hover:bg-subtle hover:text-ink'
             }`}
           >
             {editing ? 'Done' : 'Edit'}
@@ -33,14 +33,14 @@ export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, 
 
 // ── Progress bar ───────────────────────────────────────────
 
-// Keys match the colour names stored in your data; written out in
-// full so Tailwind can find every class.
+// Keys match the colour names stored in your data; the colours themselves
+// come from the theme. Written out in full so Tailwind can find every class.
 const FILL = {
-  ice:   'bg-blue-500',
-  fire:  'bg-orange-500',
-  void:  'bg-violet-500',
-  storm: 'bg-teal-500',
-  gold:  'bg-amber-400',
+  ice:   'bg-bar-ice',
+  fire:  'bg-bar-fire',
+  void:  'bg-bar-void',
+  storm: 'bg-bar-storm',
+  gold:  'bg-bar-gold',
 };
 const COLOR_NAMES = { ice: 'blue', fire: 'orange', void: 'purple', storm: 'teal', gold: 'yellow' };
 export const BAR_COLORS = Object.keys(FILL);
@@ -66,7 +66,7 @@ export function ColorSwatch({ color, onClick }) {
       onClick={onClick}
       title={`Colour: ${name} (click to change)`}
       aria-label={`Change colour, currently ${name}`}
-      className={`size-4 shrink-0 rounded-full ring-1 ring-black/10 ring-offset-1 ${FILL[color] ?? FILL.ice}`}
+      className={`size-4 shrink-0 rounded-full ring-1 ring-line-strong ring-offset-1 ring-offset-surface ${FILL[color] ?? FILL.ice}`}
     />
   );
 }

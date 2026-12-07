@@ -53,7 +53,7 @@ function PayForm({ month, sources, onAdd, onClose }) {
               role="radio"
               aria-checked={on}
               onClick={() => { setSource(s); setCustom(null); }}
-              className={`${CHIP} ${on ? 'bg-accent text-white' : 'bg-surface text-ink-muted hover:text-ink'}`}
+              className={`${CHIP} ${on ? 'bg-accent text-on-accent' : 'bg-surface text-ink-muted hover:text-ink'}`}
             >
               {s}
             </button>
@@ -90,7 +90,7 @@ function PayForm({ month, sources, onAdd, onClose }) {
         <button
           type="submit"
           disabled={!valid}
-          className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-40"
+          className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-on-accent transition-opacity disabled:opacity-40"
         >
           Add
         </button>
@@ -126,14 +126,14 @@ export default function TreasuryPanel() {
 
   return (
     <Panel
-      title={`Treasury · ${monthLabel(treasury.month)}`}
+      title={`Money · ${monthLabel(treasury.month)}`}
       delay={0.3}
       editing={editing}
       onToggleEdit={() => setEditing(e => !e)}
     >
       {/* ── Money in ────────────────────────── */}
       <div className={SUBHEAD}>
-        <span>Spoils of labour</span>
+        <span>Money in</span>
         <span className="font-semibold tabular-nums text-success">+{money(paid)}</span>
       </div>
 
@@ -267,7 +267,7 @@ export default function TreasuryPanel() {
       {/* ── Total ───────────────────────────── */}
       <div className="mt-3 rounded-lg bg-subtle px-3 py-2">
         <div className="flex justify-between text-sm font-semibold text-ink">
-          <span>Remaining gold</span>
+          <span>Left this month</span>
           <span className={`tabular-nums ${remaining < 0 ? 'text-danger' : ''}`}>
             {remaining < 0 ? '−' : ''}{money(remaining)}
           </span>

@@ -1,6 +1,6 @@
-# Conor/OS — Chronicle Dashboard
+# Conor/OS
 
-Your personal Skyrim-themed life dashboard. Built in React.
+A personal life dashboard: habits, health, schedule, tasks, goals, money and learning. Built in React.
 
 ---
 
@@ -27,13 +27,14 @@ Opens at `http://localhost:3000` in your browser.
 Everything is edited on the dashboard itself and saved in your browser automatically.
 
 - **Daily actions** work straight away:
-  - tick quests
+  - tick tasks
   - click habit pips
-  - type a new quest and press Enter
-  - press `+ Log pay` in the Treasury on payday, and click an expense amount to update it
+  - type a new task and press Enter
+  - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them
-- **Everything else**: hit `edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle quest priority and bar colour, and so on. Hit `done` to go back.
+- **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
+- **Theme**: the button next to the clock switches between themes (Light and Skyrim right now).
 - **Footer**:
   - `Export` downloads a JSON backup of everything.
   - `Import` restores a backup.
@@ -42,9 +43,9 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 **Follows the calendar automatically:**
 - **Schedule:** the block marked "Now" follows the clock.
 - **Habits:** pips run Monday to Sunday for the current week, with today highlighted. They clear every Monday.
-- **Treasury:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
-- **Vitals:** logged values reset to 0 at midnight, and targets are kept.
-- **Archive:** each finished day of vitals, week of habits and month of treasury is kept in `archive`, which is included in exports.
+- **Money:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
+- **Health:** logged values reset to 0 at midnight, and targets are kept.
+- **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.
 
 Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.
 
@@ -55,7 +56,7 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 ## File Structure
 
 ```
-tailwind.config.js         ← theme colours, fonts, animations
+tailwind.config.js         ← maps Tailwind colours/fonts to the theme variables
 garmin/sync.py             ← Garmin → dashboard sync script
 src/
   data.js                  ← starting data for a fresh dashboard
@@ -64,18 +65,20 @@ src/
   setupProxy.js            ← dev server: serves garmin/garmin.json
   time.js                  ← date & time helpers
   index.css                ← font import + base styles
+  themes.css               ← each theme's colours and fonts
+  themes.js                ← list of themes for the switch button
   App.js                   ← layout
   components/
     ui.js                  ← shared Panel, ProgressBar, form fields
     Header.js              ← live clock + title
-    HabitsPanel.js         ← daily rites
-    VitalsPanel.js         ← steps, sleep, water, calories
+    HabitsPanel.js         ← weekly habit tracker
+    VitalsPanel.js         ← steps, sleep, water, calories, Garmin stats
     SchedulePanel.js       ← today's time blocks
     QuestsPanel.js         ← tasks + quick add
-    CampaignsPanel.js      ← long-term goal bars
-    TreasuryPanel.js       ← finance summary
-    StudiesPanel.js        ← learning tracker
-    Footer.js              ← motto
+    CampaignsPanel.js      ← goals with progress bars
+    TreasuryPanel.js       ← money in, expenses, what's left
+    StudiesPanel.js        ← learning topics with streaks
+    Footer.js              ← motto, export / import / reset
 ```
 
 ---

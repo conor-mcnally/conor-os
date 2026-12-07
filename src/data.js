@@ -9,19 +9,18 @@
 
 export const HERO = {
   name: "Conor",
-  title: "Dovahkiin of the Northern Reaches",
-  subtitle: "Champion · Pathfinder · Builder",
+  title: "Personal dashboard",
 };
 
 // --- HABITS ---
 // pips: array of 7 booleans (Mon–Sun) for the current week, true = completed.
 // They clear every Monday; past weeks are kept in the archive.
 export const HABITS = [
-  { id: 1, label: "Dawn run",   pips: [true, true, true, true, true, false, false] },
+  { id: 1, label: "Morning run", pips: [true, true, true, true, true, false, false] },
   { id: 2, label: "Cold plunge",pips: [true, true, true, true, true, true,  true ] },
-  { id: 3, label: "Study tome", pips: [true, true, false,true, false,false, false] },
-  { id: 4, label: "Temperance", pips: [true, true, true, true, true, true,  true ] },
-  { id: 5, label: "Chronicle",  pips: [true, true, true, true, false,false, false] },
+  { id: 3, label: "Study",      pips: [true, true, false,true, false,false, false] },
+  { id: 4, label: "No alcohol", pips: [true, true, true, true, true, true,  true ] },
+  { id: 5, label: "Journal",    pips: [true, true, true, true, false,false, false] },
 ];
 
 // --- VITALS ---
@@ -38,37 +37,37 @@ export const VITALS = {
 // --- SCHEDULE ---
 // time: 24-hour start time. The block that's on "now" follows the clock.
 export const SCHEDULE = [
-  { id: 1, time: "07:00", label: "Dawn protocol",       detail: "run & chronicle"     },
-  { id: 2, time: "09:00", label: "Deep craft",          detail: "forge the dashboard" },
-  { id: 3, time: "12:00", label: "Midday rest",         detail: "& wandering"         },
-  { id: 4, time: "14:00", label: "Council of allies",   detail: "client call"         },
-  { id: 5, time: "16:00", label: "Apprenticeship hour", detail: "learning block"      },
-  { id: 6, time: "19:00", label: "Evening vigil",       detail: "wind-down"           },
+  { id: 1, time: "07:00", label: "Morning routine",     detail: "run & journal"       },
+  { id: 2, time: "09:00", label: "Deep work",           detail: "build the dashboard" },
+  { id: 3, time: "12:00", label: "Lunch",               detail: "and a walk"          },
+  { id: 4, time: "14:00", label: "Meetings",            detail: "client call"         },
+  { id: 5, time: "16:00", label: "Learning",            detail: "study block"         },
+  { id: 6, time: "19:00", label: "Evening",             detail: "wind down"           },
 ];
 
-// --- QUESTS (tasks) ---
+// --- TASKS ---
 // priority: "urgent" | "soon" | "low"
 // done: true | false
 export const QUESTS = [
-  { id: 1, label: "Finish the dashboard artefact",    priority: "urgent", done: false },
-  { id: 2, label: "Dispatch payment to Liam",         priority: "urgent", done: false },
-  { id: 3, label: "Review the treasury ledger",       priority: "low",    done: true  },
-  { id: 4, label: "Seek the healer's counsel",        priority: "soon",   done: false },
-  { id: 5, label: "Rewrite the scrolls of record",    priority: "low",    done: false },
-  { id: 6, label: "Study chapters four and five",     priority: "low",    done: false },
+  { id: 1, label: "Finish the dashboard",             priority: "urgent", done: false },
+  { id: 2, label: "Send payment to Liam",             priority: "urgent", done: false },
+  { id: 3, label: "Review this month's budget",       priority: "low",    done: true  },
+  { id: 4, label: "Book a doctor's appointment",      priority: "soon",   done: false },
+  { id: 5, label: "Tidy up my records",               priority: "low",    done: false },
+  { id: 6, label: "Study chapters 4 and 5",           priority: "low",    done: false },
 ];
 
-// --- LONG CAMPAIGNS (goals) ---
+// --- GOALS ---
 // progress: 0–100
 // color: "ice" | "fire" | "void" | "storm" | "gold"
 export const CAMPAIGNS = [
-  { id: 1, label: "Build the war chest — £10k",   progress: 68, color: "ice"   },
-  { id: 2, label: "Conquer the half-marathon",     progress: 42, color: "fire"  },
-  { id: 3, label: "Launch the side venture",       progress: 25, color: "void"  },
-  { id: 4, label: "Master the arcane React arts",  progress: 61, color: "storm" },
+  { id: 1, label: "Save £10k",                   progress: 68, color: "ice"   },
+  { id: 2, label: "Run a half-marathon",          progress: 42, color: "fire"  },
+  { id: 3, label: "Launch the side project",      progress: 25, color: "void"  },
+  { id: 4, label: "Get good at React",            progress: 61, color: "storm" },
 ];
 
-// --- TREASURY (finance) ---
+// --- MONEY ---
 // The month is filled in automatically.
 // pay: each payday this month, e.g. { id, date: "2026-12-04", amount: 780 }.
 //   Starts empty every month (past months are kept in the archive).
@@ -78,19 +77,19 @@ export const CAMPAIGNS = [
 export const TREASURY = {
   pay: [],
   expenses: [
-    { id: 1, label: "Keep & lodging",      amount: -900, fixed: true  },
-    { id: 2, label: "Provisions",          amount: -280, fixed: false },
-    { id: 3, label: "Guild subscriptions", amount: -64,  fixed: true  },
+    { id: 1, label: "Rent",                amount: -900, fixed: true  },
+    { id: 2, label: "Groceries",           amount: -280, fixed: false },
+    { id: 3, label: "Subscriptions",       amount: -64,  fixed: true  },
   ],
 };
 
-// --- ARCANE STUDIES (learning) ---
+// --- LEARNING ---
 // streak: number of days, progress: 0–100
 export const STUDIES = [
-  { id: 1, label: "React mastery",      streak: 12, progress: 61, icon: "⚡" },
-  { id: 2, label: "Market divination",  streak: 5,  progress: 33, icon: "📈" },
-  { id: 3, label: "Strength doctrine",  streak: 0,  progress: 18, icon: "⚔️" },
+  { id: 1, label: "React",              streak: 12, progress: 61, icon: "⚡" },
+  { id: 2, label: "Investing",          streak: 5,  progress: 33, icon: "📈" },
+  { id: 3, label: "Strength training",  streak: 0,  progress: 18, icon: "⚔️" },
 ];
 
-// --- WEEKLY QUOTE ---
-export const MOTTO = "There is no greater glory than to forge your own path.";
+// --- MOTTO ---
+export const MOTTO = "Small steps, every day.";

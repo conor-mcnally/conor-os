@@ -1,39 +1,52 @@
 /** @type {import('tailwindcss').Config} */
+
+// Colours come from CSS variables set by the active theme (see src/themes.css),
+// written as "R G B" so Tailwind's opacity modifiers (bg-accent/20) still work.
+const role = name => `rgb(var(--${name}) / <alpha-value>)`;
+
 module.exports = {
   content: ["./src/**/*.{js,jsx}"],
   theme: {
     extend: {
-      // ── THEME ───────────────────────────────────────
-      // Colours are named by role, so a new theme only means
-      // changing the values here.
       colors: {
-        page:    '#f5f5f4',   // app background
-        surface: '#ffffff',   // cards, inputs
-        subtle:  '#f4f3f1',   // sunken areas: tracks, tiles, inactive rows
+        page:    role('page'),     // app background
+        surface: role('surface'),  // cards, inputs
+        subtle:  role('subtle'),   // sunken areas: tracks, tiles, inactive rows
 
         line: {
-          DEFAULT: '#e7e5e4', // dividers, card borders
-          strong:  '#d6d3d1', // input borders, empty checkboxes
+          DEFAULT: role('line'),         // dividers, card borders
+          strong:  role('line-strong'),  // input borders, empty checkboxes
         },
 
         ink: {
-          DEFAULT: '#1c1917', // main text
-          muted:   '#57534e', // secondary text
-          faint:   '#78716c', // hints, placeholders
+          DEFAULT: role('ink'),        // main text
+          muted:   role('ink-muted'),  // secondary text
+          faint:   role('ink-faint'),  // hints, placeholders
         },
 
         accent: {
-          DEFAULT: '#4f46e5',
-          soft:    '#eef2ff',
+          DEFAULT: role('accent'),
+          soft:    role('accent-soft'),
         },
+        'on-accent': role('on-accent'),  // text on an accent background
 
-        success: { DEFAULT: '#15803d', soft: '#f0fdf4' },
-        warn:    { DEFAULT: '#b45309', soft: '#fffbeb' },
-        danger:  { DEFAULT: '#b91c1c', soft: '#fef2f2' },
+        success: { DEFAULT: role('success'), soft: role('success-soft') },
+        warn:    { DEFAULT: role('warn'),    soft: role('warn-soft') },
+        danger:  { DEFAULT: role('danger'),  soft: role('danger-soft') },
+
+        // Progress bar colours (the names are the ones stored in your data)
+        bar: {
+          ice:   role('bar-ice'),
+          fire:  role('bar-fire'),
+          void:  role('bar-void'),
+          storm: role('bar-storm'),
+          gold:  role('bar-gold'),
+        },
       },
 
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans:    ['var(--font-body)'],
+        display: ['var(--font-display)'],  // header and panel titles
       },
 
       keyframes: {
