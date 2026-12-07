@@ -54,10 +54,13 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 ## File Structure
 
 ```
-tailwind.config.js         ← Skyrim palette, fonts, animations
+tailwind.config.js         ← theme colours, fonts, animations
+garmin/sync.py             ← Garmin → dashboard sync script
 src/
   data.js                  ← starting data for a fresh dashboard
   store.js                 ← saving/loading, backups, weekly/monthly rollover
+  garmin.js                ← reads the Garmin sync file
+  setupProxy.js            ← dev server: serves garmin/garmin.json
   time.js                  ← date & time helpers
   index.css                ← font import + base styles
   App.js                   ← layout
@@ -105,8 +108,30 @@ Run with `npm run electron`.
 
 ---
 
-## Garmin Sync (Coming Soon)
+## Garmin Sync
 
-The Vitals panel is ready to receive live data.
-A Python sync script will pull steps, sleep, HRV etc. from Garmin Connect
-and write to `src/garmin.json` — the dashboard will read it automatically.
+A Python script pulls today's numbers from Garmin Connect every 15 minutes:
+- steps and sleep (they replace the manual values on the Vitals cards)
+- water, if you log it in the Garmin app
+- resting heart rate, HRV, Body Battery, sleep score, stress and active calories, shown as extra tiles
+
+Nourishment stays manual, because Garmin only tracks calories burned, not eaten.
+
+**One-time setup** (needs Python 3):
+
+```bash
+npm run garmin:setup   # creates garmin/.venv and installs the garminconnect library
+npm run garmin:login   # asks for your Garmin email, password and MFA code
+```
+
+Run `garmin:login` in a normal Terminal window, because it asks you to type things. It saves a login token in `~/.garminconnect` that only you can read. Your password is never saved. If the token ever expires, run `garmin:login` again.
+
+**Every day**, alongside `npm start`, in a second Terminal tab:
+
+```bash
+npm run garmin         # syncs now, then every 15 minutes (Ctrl+C to stop)
+```
+
+The data is written to `garmin/garmin.json`, which git ignores, and the dashboard checks it every minute. If the sync stops, the Vitals panel says so.
+
+The sync uses [`garminconnect`](https://github.com/cyberjunky/python-garminconnect), an unofficial library, because Garmin has no official API for personal accounts. If Garmin changes their site, it can break until the library is updated (`garmin/.venv/bin/pip install -U garminconnect`).

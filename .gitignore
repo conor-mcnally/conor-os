@@ -10,3 +10,9 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 
+
+# Garmin sync: Python env and your personal health data
+garmin/.venv/
+garmin/garmin.json
+garmin/garmin.tmp
+__pycache__/

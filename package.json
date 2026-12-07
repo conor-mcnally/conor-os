@@ -9,7 +9,10 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "garmin:setup": "python3 -m venv garmin/.venv && garmin/.venv/bin/pip install -r garmin/requirements.txt",
+    "garmin:login": "garmin/.venv/bin/python garmin/sync.py login",
+    "garmin": "garmin/.venv/bin/python garmin/sync.py --watch 15"
   },
   "browserslist": {
     "production": [
