@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { defaultState, downloadBackup, parseBackup, useSection, useStore } from '../store';
 import { InlineEdit } from './ui';
 
-const LINK = 'font-title text-[8px] uppercase tracking-[2px] text-ink-dim transition-colors hover:text-ice';
+const LINK = 'rounded-md px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink';
 
 export default function Footer() {
   const { state, setState } = useStore();
@@ -31,26 +31,24 @@ export default function Footer() {
   };
 
   return (
-    <footer className="flex items-center justify-between gap-4 border-t border-edge-faint pt-3">
-      <div className="text-xs italic tracking-wide text-ink-dim">
-        "<InlineEdit
+    <footer className="flex items-center justify-between gap-4 border-t border-line pt-4">
+      <div className="text-sm italic text-ink-muted">
+        “<InlineEdit
           value={motto}
           onSave={setMotto}
           label="the motto"
           className="italic"
-          inputClassName="w-96 text-xs italic"
-        />"
+          inputClassName="w-96 italic"
+        />”
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-1">
         <button type="button" className={LINK} onClick={() => downloadBackup(state)}>Export</button>
         <button type="button" className={LINK} onClick={() => fileInput.current.click()}>Import</button>
         <button type="button" className={`${LINK} hover:text-danger`} onClick={reset}>Reset</button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importBackup} className="hidden" />
 
-        <span className="font-title text-[8px] uppercase tracking-[3px] text-edge-faint">
-          Codex v0.1 · Conor's Chronicle
-        </span>
+        <span className="ml-3 text-xs text-ink-faint">Conor/OS v0.1</span>
       </div>
     </footer>
   );

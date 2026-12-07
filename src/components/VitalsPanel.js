@@ -13,42 +13,40 @@ const format = n => (n >= 1000 ? n.toLocaleString() : n);
 
 function VitalCard({ label, value, target, unit, editing, onChange }) {
   const pct = target > 0 ? Math.min(100, Math.round((value / target) * 100)) : 0;
-  const valueColor = pct >= 80 ? 'text-ice' : pct >= 50 ? 'text-ink' : 'text-ink-muted';
+  const color = pct >= 80 ? 'storm' : pct >= 50 ? 'ice' : 'gold';
 
   return (
-    <div className="border border-edge-faint bg-card/55 p-2 text-center">
-      <div className="mb-[3px] font-title text-[8px] uppercase tracking-[2px] text-ink-dim">
-        {label}
-      </div>
-      <div className={`mb-0.5 font-title text-[16px] ${valueColor}`}>
+    <div className="rounded-lg bg-subtle p-3">
+      <div className="text-xs font-medium text-ink-muted">{label}</div>
+      <div className="mt-0.5 text-2xl font-semibold tabular-nums text-ink">
         <InlineEdit
           type="number"
           min={0}
           value={value}
           onSave={v => onChange('value', v)}
           label={`${label} value`}
-          inputClassName="w-20 text-center text-[14px]"
+          inputClassName="w-24 text-lg font-semibold"
         >
           {format(value)}
         </InlineEdit>
       </div>
       {editing ? (
-        <label className="flex items-center justify-center gap-1 text-[10px] italic text-ink-dim">
-          target
+        <label className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+          Target
           <NumberField
             min={0}
             value={target}
             onChange={v => onChange('target', v)}
-            className="w-14 text-center text-[10px]"
+            className="w-16 py-0.5 text-xs"
           />
           {unit}
         </label>
       ) : (
-        <div className="text-[10px] italic text-ink-dim">
-          {unit !== 'steps' ? `of ${target}${unit}` : `/ ${format(target)}`}
+        <div className="text-xs text-ink-muted">
+          of {format(target)} {unit}
         </div>
       )}
-      <ProgressBar value={pct} className="mt-[5px]" />
+      <ProgressBar value={pct} color={color} className="mt-2" />
     </div>
   );
 }
@@ -62,7 +60,7 @@ export default function VitalsPanel() {
 
   return (
     <Panel title="Vitals & Endurance" delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
-      <div className="grid grid-cols-2 gap-[7px]">
+      <div className="grid grid-cols-2 gap-2">
         {CARDS.map(({ key, label }) => (
           <VitalCard
             key={key}
@@ -74,9 +72,9 @@ export default function VitalsPanel() {
         ))}
       </div>
 
-      <div className="mt-2.5 text-center text-[11px] italic tracking-[1px] text-ink-dim">
+      <p className="mt-3 text-center text-xs text-ink-faint">
         Click a number to log it · Garmin sync coming soon
-      </div>
+      </p>
     </Panel>
   );
 }

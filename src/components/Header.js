@@ -15,44 +15,38 @@ export default function Header() {
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const pad = n => String(n).padStart(2, '0');
   const timeStr = `${pad(time.getHours())}:${pad(time.getMinutes())}:${pad(time.getSeconds())}`;
-  const dateStr = `${days[time.getDay()]} · ${time.getDate()} ${months[time.getMonth()]} · ${time.getFullYear()}`;
+  const dateStr = `${days[time.getDay()]}, ${time.getDate()} ${months[time.getMonth()]} ${time.getFullYear()}`;
 
   return (
-    <header className="relative flex items-center justify-between border-b border-edge pb-3">
-      {/* Afterline glow */}
-      <div className="absolute -bottom-[3px] left-0 right-0 h-px bg-[rgb(100_160_220/0.08)]" />
-
-      {/* Crest + title */}
-      <div className="flex items-center gap-3.5">
-        <div className="flex size-[42px] items-center justify-center border border-edge-glow bg-[rgb(18_30_50/0.9)] text-[20px] text-ice [clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]">
-          ᛞ
+    <header className="flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-lg font-semibold text-white">
+          {hero.name.charAt(0).toUpperCase()}
         </div>
         <div>
-          <h1 className="font-title text-[17px] font-semibold tracking-[3px] text-ice">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Chronicle of{' '}
             <InlineEdit
               value={hero.name}
               onSave={name => setHero(h => ({ ...h, name }))}
               label="your name"
-              inputClassName="w-40 font-title text-[15px] tracking-[2px]"
+              inputClassName="w-40 text-lg font-semibold"
             />
           </h1>
-          <div className="text-[11px] italic tracking-[2px] text-ink-dim">
+          <div className="text-sm text-ink-muted">
             <InlineEdit
               value={hero.title}
               onSave={title => setHero(h => ({ ...h, title }))}
               label="your title"
-              className="italic"
-              inputClassName="w-72 text-[11px] italic"
+              inputClassName="w-80"
             />
           </div>
         </div>
       </div>
 
-      {/* Clock */}
-      <div className="text-right font-title">
-        <div className="text-[16px] tracking-[2px] text-ice">{timeStr}</div>
-        <div className="mt-0.5 text-[9px] tracking-[1px] text-ink-dim">{dateStr}</div>
+      <div className="text-right">
+        <div className="text-xl font-semibold tabular-nums text-ink">{timeStr}</div>
+        <div className="text-sm text-ink-muted">{dateStr}</div>
       </div>
     </header>
   );

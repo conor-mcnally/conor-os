@@ -11,28 +11,25 @@ import Footer from './components/Footer';
 
 export default function App() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-void">
-      {/* Atmospheric background gradients */}
-      <div className="pointer-events-none fixed inset-0 z-0 bg-atmosphere" />
-
-      <div className="relative z-10 grid min-h-screen grid-rows-[auto_1fr_auto] gap-3 px-4 py-3.5">
+    <div className="min-h-screen bg-page">
+      <div className="mx-auto grid min-h-screen max-w-[1600px] grid-rows-[auto_1fr_auto] gap-5 px-6 py-5">
         <Header />
 
-        <main className="grid grid-cols-[1fr_1.5fr_1fr] items-start gap-3">
+        <main className="grid grid-cols-[1fr_1.5fr_1fr] items-start gap-5">
           {/* Left column */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-5">
             <HabitsPanel />
             <VitalsPanel />
           </div>
 
           {/* Centre column */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-5">
             <SchedulePanel />
             <QuestsPanel />
           </div>
 
           {/* Right column */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-5">
             <CampaignsPanel />
             <TreasuryPanel />
             <StudiesPanel />

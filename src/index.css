@@ -1,18 +1,14 @@
 /* @import must come before every other rule, or the browser ignores it */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* The palette, fonts and animations live in tailwind.config.js. */
+/* Colours, fonts and animations live in tailwind.config.js. */
 
 @layer base {
   html, body, #root {
-    @apply h-full bg-void font-body text-[14px] leading-normal text-ink antialiased;
+    @apply h-full bg-page font-sans text-sm text-ink antialiased;
   }
-
-  ::-webkit-scrollbar       { width: 4px; }
-  ::-webkit-scrollbar-track { background: theme('colors.deep'); }
-  ::-webkit-scrollbar-thumb { background: theme('colors.edge.mid'); border-radius: 2px; }
 }

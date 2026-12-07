@@ -4,30 +4,22 @@ import { AddButton, Panel, RemoveButton, TextField } from './ui';
 
 function SlotView({ slot }) {
   return (
-    <div className="flex items-start gap-2.5">
-      <div className={`min-w-[38px] pt-1 font-title text-[10px] tracking-[1px] ${slot.active ? 'text-ice' : 'text-ink-dim'}`}>
+    <div className="flex items-center gap-3">
+      <div className={`w-12 shrink-0 text-right text-xs font-semibold tabular-nums ${slot.active ? 'text-accent' : 'text-ink-faint'}`}>
         {slot.time}
       </div>
       <div
-        className={`flex-1 border-l-2 px-[9px] py-1 text-[12px] italic ${
-          slot.active
-            ? 'border-ice bg-[rgb(40_70_110/0.3)] text-ink-bright'
-            : 'border-edge bg-card/50 text-ink-muted'
+        className={`flex flex-1 items-center gap-2 rounded-lg px-3 py-2 text-sm ${
+          slot.active ? 'bg-accent-soft ring-1 ring-accent/30' : 'bg-subtle'
         }`}
       >
         {slot.active && (
-          <span className="font-title text-[10px] font-semibold not-italic text-ice">
-            NOW →{' '}
+          <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">
+            Now
           </span>
         )}
-        <span className={`font-semibold not-italic ${slot.active ? 'text-ice' : 'text-ink'}`}>
-          {slot.label}
-        </span>
-        {slot.detail && (
-          <span className={slot.active ? 'text-ink' : 'text-ink-muted'}>
-            {' '}— {slot.detail}
-          </span>
-        )}
+        <span className="font-medium text-ink">{slot.label}</span>
+        {slot.detail && <span className="text-ink-muted">· {slot.detail}</span>}
       </div>
     </div>
   );
@@ -35,38 +27,38 @@ function SlotView({ slot }) {
 
 function SlotEditor({ slot, onChange, onToggleNow, onRemove }) {
   return (
-    <div className="flex items-center gap-1.5 text-[12px]">
+    <div className="flex items-center gap-1.5">
       <TextField
         value={slot.time}
         onChange={time => onChange({ time })}
         aria-label="Time"
-        placeholder="time"
-        className="w-12 font-title text-[10px]"
+        placeholder="Time"
+        className="w-14"
       />
       <TextField
         value={slot.label}
         onChange={label => onChange({ label })}
         aria-label="Block name"
-        placeholder="block"
-        className="flex-1 font-semibold"
+        placeholder="Block"
+        className="flex-1 font-medium"
       />
       <TextField
         value={slot.detail}
         onChange={detail => onChange({ detail })}
         aria-label="Detail"
-        placeholder="detail"
-        className="flex-1 italic"
+        placeholder="Detail"
+        className="flex-1"
       />
       <button
         type="button"
         onClick={onToggleNow}
         aria-pressed={slot.active}
         title="Mark as the current block"
-        className={`shrink-0 border px-1.5 py-0.5 font-title text-[8px] uppercase tracking-[1px] transition-colors ${
-          slot.active ? 'border-ice text-ice' : 'border-edge text-ink-dim hover:text-ice'
+        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+          slot.active ? 'bg-accent text-white' : 'bg-subtle text-ink-muted hover:text-accent'
         }`}
       >
-        now
+        Now
       </button>
       <RemoveButton label={slot.label} onClick={onRemove} />
     </div>
@@ -109,7 +101,7 @@ export default function SchedulePanel() {
 
       {editing && (
         <AddButton onClick={() => add({ time: '', label: 'New block', detail: '', active: false })}>
-          add block
+          Add block
         </AddButton>
       )}
     </Panel>

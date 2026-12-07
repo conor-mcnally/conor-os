@@ -11,16 +11,16 @@ export default function CampaignsPanel() {
 
   return (
     <Panel title="Long Campaigns" delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {campaigns.map(c => (
           <div key={c.id}>
             {editing ? (
-              <div className="mb-1.5 flex items-center gap-1.5">
+              <div className="mb-2 flex items-center gap-1.5">
                 <TextField
                   value={c.label}
                   onChange={label => update(c.id, { label })}
                   aria-label="Campaign"
-                  className="flex-1 text-[12px] italic"
+                  className="flex-1"
                 />
                 <NumberField
                   min={0}
@@ -28,16 +28,16 @@ export default function CampaignsPanel() {
                   value={c.progress}
                   onChange={progress => update(c.id, { progress })}
                   aria-label="Progress percent"
-                  className="w-10 text-right font-title text-[11px]"
+                  className="w-12 text-right"
                 />
-                <span className="font-title text-[11px] text-ink-dim">%</span>
+                <span className="text-sm text-ink-muted">%</span>
                 <ColorSwatch color={c.color} onClick={() => cycleColor(c)} />
                 <RemoveButton label={c.label} onClick={() => remove(c.id)} />
               </div>
             ) : (
-              <div className="mb-1 flex justify-between gap-2">
-                <span className="text-[12px] italic text-ink">{c.label}</span>
-                <span className="font-title text-[11px] text-ice">{c.progress}%</span>
+              <div className="mb-1.5 flex justify-between gap-2 text-sm">
+                <span className="text-ink">{c.label}</span>
+                <span className="font-semibold tabular-nums text-ink">{c.progress}%</span>
               </div>
             )}
             <ProgressBar value={c.progress} color={c.color} />
@@ -47,7 +47,7 @@ export default function CampaignsPanel() {
 
       {editing && (
         <AddButton onClick={() => add({ label: 'New campaign', progress: 0, color: 'ice' })}>
-          add campaign
+          Add campaign
         </AddButton>
       )}
     </Panel>

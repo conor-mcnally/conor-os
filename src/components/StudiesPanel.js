@@ -2,43 +2,41 @@ import React, { useState } from 'react';
 import { useList } from '../store';
 import { AddButton, NumberField, Panel, RemoveButton, TextField } from './ui';
 
-const HEX = '[clip-path:polygon(50%_0%,95%_25%,95%_75%,50%_100%,5%_75%,5%_25%)]';
-
 function StudyEditor({ study, onChange, onRemove }) {
   return (
-    <div className="space-y-1 py-1.5">
+    <div className="space-y-1.5 py-2">
       <div className="flex items-center gap-1.5">
         <TextField
           value={study.icon}
           onChange={icon => onChange({ icon })}
           aria-label="Icon"
-          className="w-9 text-center text-[14px]"
+          className="w-10 text-center text-base"
         />
         <TextField
           value={study.label}
           onChange={label => onChange({ label })}
           aria-label="Study"
-          className="flex-1 text-[12px] italic"
+          className="flex-1"
         />
         <RemoveButton label={study.label} onClick={onRemove} />
       </div>
-      <div className="flex items-center gap-1.5 pl-[42px] font-title text-[9px] tracking-[1px] text-ink-dim">
-        vigil
+      <div className="flex items-center gap-1.5 pl-[46px] text-xs text-ink-muted">
+        Streak
         <NumberField
           min={0}
           value={study.streak}
           onChange={streak => onChange({ streak })}
           aria-label="Streak in days"
-          className="w-10 text-right"
+          className="w-12 py-0.5 text-right text-xs"
         />
-        days · progress
+        days · Progress
         <NumberField
           min={0}
           max={100}
           value={study.progress}
           onChange={progress => onChange({ progress })}
           aria-label="Progress percent"
-          className="w-10 text-right"
+          className="w-12 py-0.5 text-right text-xs"
         />
         %
       </div>
@@ -48,19 +46,19 @@ function StudyEditor({ study, onChange, onRemove }) {
 
 function StudyView({ study }) {
   return (
-    <div className="flex items-center gap-2.5 py-1.5">
-      <div className={`flex size-[30px] shrink-0 items-center justify-center border border-edge-mid bg-card/55 text-[14px] ${HEX}`}>
+    <div className="flex items-center gap-3 py-2">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg">
         {study.icon}
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-0.5 text-[12px] italic text-ink">{study.label}</div>
-        <div className={`font-title text-[9px] tracking-[1px] ${study.streak > 0 ? 'text-gold-dim' : 'text-ink-dim'}`}>
-          {study.streak > 0 ? `${study.streak}-day vigil` : 'no vigil kept'}
+        <div className="text-sm text-ink">{study.label}</div>
+        <div className={`text-xs ${study.streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
+          {study.streak > 0 ? `${study.streak}-day vigil` : 'No vigil kept'}
         </div>
       </div>
 
-      <div className="shrink-0 font-title text-[12px] text-ice">{study.progress}%</div>
+      <div className="shrink-0 text-sm font-semibold tabular-nums text-ink">{study.progress}%</div>
     </div>
   );
 }
@@ -71,7 +69,7 @@ export default function StudiesPanel() {
 
   return (
     <Panel title="Arcane Studies" delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
-      <div className="divide-y divide-edge-faint">
+      <div className="divide-y divide-line">
         {studies.map(s =>
           editing ? (
             <StudyEditor
@@ -88,7 +86,7 @@ export default function StudiesPanel() {
 
       {editing && (
         <AddButton onClick={() => add({ label: 'New study', streak: 0, progress: 0, icon: '📜' })}>
-          add study
+          Add study
         </AddButton>
       )}
     </Panel>

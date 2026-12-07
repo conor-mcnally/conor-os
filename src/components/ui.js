@@ -1,31 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 // ── Panel ──────────────────────────────────────────────────
-// Frame shared by every dashboard card.
+// Card shared by every dashboard section.
 // `delay` (seconds) staggers the fade-in; `aside` sits on the right of the title.
-// Pass `onToggleEdit` to show an edit / done switch in the title bar.
+// Pass `onToggleEdit` to show an Edit / Done switch in the title bar.
 export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, children }) {
   return (
     <section
-      className="relative animate-fade-in rounded-sm border border-edge bg-panel px-3.5 py-3"
+      className="animate-fade-in rounded-xl border border-line bg-surface p-4 shadow-sm"
       style={{ animationDelay: `${delay}s` }}
     >
-      {/* Left frost stripe */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-0.5 rounded-l-sm bg-ice/[0.12]" />
-      {/* Corner brackets */}
-      <div className="absolute -left-px -top-px size-[7px] border-l border-t border-edge-glow" />
-      <div className="absolute -bottom-px -right-px size-[7px] border-b border-r border-edge-glow" />
-
-      <h2 className="mb-2.5 flex items-baseline gap-3 border-b border-edge-faint pb-1.5 font-title text-[9px] font-normal uppercase tracking-[3px] text-ink-muted">
+      <h2 className="mb-3 flex items-center gap-3 text-sm font-semibold text-ink">
         <span className="flex-1">{title}</span>
-        {aside != null && <span className="text-ice-dim">{aside}</span>}
+        {aside != null && <span className="text-xs font-medium text-ink-muted">{aside}</span>}
         {onToggleEdit && (
           <button
             type="button"
             onClick={onToggleEdit}
-            className={`text-[8px] tracking-[2px] uppercase transition-colors hover:text-ice ${editing ? 'text-ice' : 'text-ink-dim'}`}
+            className={`rounded-md px-2 py-0.5 text-xs font-medium transition-colors ${
+              editing ? 'bg-accent text-white hover:bg-accent/90' : 'text-ink-muted hover:bg-subtle hover:text-ink'
+            }`}
           >
-            {editing ? 'done' : 'edit'}
+            {editing ? 'Done' : 'Edit'}
           </button>
         )}
       </h2>
@@ -37,23 +33,25 @@ export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, 
 
 // ── Progress bar ───────────────────────────────────────────
 
-// Written out in full so Tailwind can find every class.
+// Keys match the colour names stored in your data; written out in
+// full so Tailwind can find every class.
 const FILL = {
-  ice:   'bg-ice-dim',
-  fire:  'bg-fire-dim',
-  void:  'bg-arcane/70',
-  storm: 'bg-storm',
-  gold:  'bg-gold-dim',
+  ice:   'bg-blue-500',
+  fire:  'bg-orange-500',
+  void:  'bg-violet-500',
+  storm: 'bg-teal-500',
+  gold:  'bg-amber-400',
 };
+const COLOR_NAMES = { ice: 'blue', fire: 'orange', void: 'purple', storm: 'teal', gold: 'yellow' };
 export const BAR_COLORS = Object.keys(FILL);
 
-// Thin XP-style progress bar. `value` is 0–100.
+// Progress bar. `value` is 0–100.
 export function ProgressBar({ value, color = 'ice', className = '' }) {
   const width = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
   return (
-    <div className={`h-[5px] overflow-hidden rounded-[1px] border border-edge bg-well/90 ${className}`}>
+    <div className={`h-2 overflow-hidden rounded-full bg-subtle ${className}`}>
       <div
-        className={`h-full rounded-[1px] transition-[width] duration-700 ${FILL[color] ?? FILL.ice}`}
+        className={`h-full rounded-full transition-[width] duration-500 ${FILL[color] ?? FILL.ice}`}
         style={{ width: `${width}%` }}
       />
     </div>
@@ -61,13 +59,14 @@ export function ProgressBar({ value, color = 'ice', className = '' }) {
 }
 
 export function ColorSwatch({ color, onClick }) {
+  const name = COLOR_NAMES[color] ?? color;
   return (
     <button
       type="button"
       onClick={onClick}
-      title={`Colour: ${color} (click to change)`}
-      aria-label={`Change colour, currently ${color}`}
-      className={`size-3 shrink-0 rotate-45 border border-edge-glow ${FILL[color] ?? FILL.ice}`}
+      title={`Colour: ${name} (click to change)`}
+      aria-label={`Change colour, currently ${name}`}
+      className={`size-4 shrink-0 rounded-full ring-1 ring-black/10 ring-offset-1 ${FILL[color] ?? FILL.ice}`}
     />
   );
 }
@@ -75,8 +74,8 @@ export function ColorSwatch({ color, onClick }) {
 // ── Form fields ────────────────────────────────────────────
 
 const FIELD =
-  'min-w-0 rounded-sm border border-edge bg-well/90 px-1.5 py-0.5 text-ink outline-none ' +
-  'placeholder:text-ink-dim focus:border-ice-dim';
+  'min-w-0 rounded-md border border-line-strong bg-surface px-2 py-1 text-sm text-ink outline-none ' +
+  'placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/20';
 
 export function TextField({ value, onChange, className = '', ...props }) {
   return (
@@ -113,7 +112,7 @@ export function NumberField({ value, onChange, min, max, className = '', ...prop
         if (n !== null) onChange(n);
       }}
       onBlur={() => setDraft(null)}
-      className={`${FIELD} ${className}`}
+      className={`${FIELD} tabular-nums ${className}`}
       {...props}
     />
   );
@@ -139,7 +138,7 @@ export function InlineEdit({ value, onSave, type = 'text', min, max, label, clas
         type="button"
         onClick={() => { cancelled.current = false; setDraft(String(value)); }}
         title={`Click to edit ${label}`}
-        className={`cursor-text decoration-edge-glow decoration-dotted underline-offset-4 hover:underline ${className}`}
+        className={`cursor-text rounded decoration-line-strong decoration-dashed underline-offset-4 hover:underline ${className}`}
       >
         {children ?? value}
       </button>
@@ -185,9 +184,9 @@ export function RemoveButton({ label, onClick }) {
       onClick={onClick}
       aria-label={`Remove ${label}`}
       title="Remove"
-      className="shrink-0 px-1 text-[11px] leading-none text-ink-dim transition-colors hover:text-danger"
+      className="flex size-7 shrink-0 items-center justify-center rounded-md text-base leading-none text-ink-faint transition-colors hover:bg-danger-soft hover:text-danger"
     >
-      ✕
+      ×
     </button>
   );
 }
@@ -197,7 +196,7 @@ export function AddButton({ children, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="mt-2.5 w-full border border-dashed border-edge py-1 font-title text-[8px] uppercase tracking-[2px] text-ink-dim transition-colors hover:border-ice-dim hover:text-ice"
+      className="mt-3 w-full rounded-md border border-dashed border-line-strong py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent"
     >
       + {children}
     </button>
