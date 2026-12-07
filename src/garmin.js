@@ -1,41 +1,83 @@
-// Reads the file written by the Garmin sync (see garmin/sync.py), served by
-// the dev server at /garmin.json. Checked every minute.
-import { useEffect, useState } from 'react';
+// Garmin data for the dashboard. The dev server runs the sync script
+// (garmin/sync.py) on request and serves its output at /garmin.json.
+//
+// Syncs by itself when the dashboard opens, and when you come back to the
+// tab, if the data is more than 30 minutes old. Nothing runs in between.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { dateKey, useNow } from './time';
 
-const POLL_MS = 60 * 1000;
-const STALE_MS = 45 * 60 * 1000; // sync runs every 15 min, so 45 min means it's stopped
+const AUTO_SYNC_AFTER_MS = 30 * 60 * 1000;
 
-// Returns { status, data, syncedAt }:
-//   'loading'  first check hasn't finished
-//   'missing'  never synced (or not running the dev server)
-//   'stale'    last sync was a while ago, or is from an earlier day: data is null
-//   'ok'       data is today's
+async function readFile() {
+  try {
+    const res = await fetch('/garmin.json', { cache: 'no-store' });
+    const data = res.ok ? await res.json() : null;
+    return data && data.date ? data : null;
+  } catch {
+    return null; // network error, or HTML instead of JSON
+  }
+}
+
+// Returns:
+//   status    'loading' | 'missing' (never synced) | 'old' (not from today) | 'ok'
+//   data      today's numbers, or null
+//   syncedAt  when the last sync ran
+//   syncing   a sync is in progress
+//   error     why the last sync failed, or null
+//   sync()    sync now
 export function useGarmin() {
   const [file, setFile] = useState({ loaded: false, data: null });
-  const now = useNow(POLL_MS);
+  const [run, setRun] = useState({ syncing: false, error: null });
+  const now = useNow(60 * 1000);
+
+  const fileRef = useRef(file);
+  fileRef.current = file;
+  const lastAttempt = useRef(0);
+
+  const load = useCallback(async () => {
+    const data = await readFile();
+    const next = { loaded: true, data };
+    fileRef.current = next; // so the age check right after loading sees it
+    setFile(next);
+    return data;
+  }, []);
+
+  const sync = useCallback(async () => {
+    lastAttempt.current = Date.now();
+    setRun({ syncing: true, error: null });
+    try {
+      const res = await fetch('/garmin/sync', { method: 'POST', headers: { 'X-Requested-With': 'conor-os' } });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Sync failed (${res.status})`);
+      await load();
+      setRun({ syncing: false, error: null });
+    } catch (err) {
+      setRun({ syncing: false, error: err.message });
+    }
+  }, [load]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch('/garmin.json', { cache: 'no-store' })
-      .then(res => (res.ok ? res.json() : null))
-      .catch(() => null) // network error, or HTML instead of JSON
-      .then(data => {
-        if (!cancelled) setFile({ loaded: true, data: data && data.date ? data : null });
-      });
-    return () => { cancelled = true; };
-  }, [now]);
+    // Sync if the data is old, but don't retry a failing sync more than every 30 min
+    const syncIfOld = () => {
+      if (document.visibilityState !== 'visible') return;
+      const data = fileRef.current.data;
+      const age = data ? Date.now() - new Date(data.syncedAt) : Infinity;
+      if (age > AUTO_SYNC_AFTER_MS && Date.now() - lastAttempt.current > AUTO_SYNC_AFTER_MS) sync();
+    };
+    load().then(syncIfOld);
+    document.addEventListener('visibilitychange', syncIfOld);
+    return () => document.removeEventListener('visibilitychange', syncIfOld);
+  }, [load, sync]);
 
-  if (!file.loaded) return { status: 'loading', data: null, syncedAt: null };
-  if (!file.data) return { status: 'missing', data: null, syncedAt: null };
-
-  const syncedAt = new Date(file.data.syncedAt);
+  const base = { syncing: run.syncing, error: run.error, sync };
+  if (!file.loaded) return { ...base, status: 'loading', data: null, syncedAt: null };
+  if (!file.data) return { ...base, status: 'missing', data: null, syncedAt: null };
   const isToday = file.data.date === dateKey(now);
-  const recent = now - syncedAt < STALE_MS;
   return {
-    status: isToday && recent ? 'ok' : 'stale',
+    ...base,
+    status: isToday ? 'ok' : 'old',
     data: isToday ? file.data : null,
-    syncedAt,
+    syncedAt: new Date(file.data.syncedAt),
   };
 }
 

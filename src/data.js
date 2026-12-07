@@ -25,10 +25,12 @@ export const HABITS = [
 ];
 
 // --- VITALS ---
-// These will later be replaced by Garmin sync data
+// Today's values. They reset to 0 at midnight (past days go to the archive).
+// Steps and sleep fill in from Garmin when it has today's data.
+// sleep.score: Garmin sleep score 0–100 (null = not logged yet)
 export const VITALS = {
   steps:       { value: 8340,  target: 10000, unit: "steps" },
-  sleep:       { value: 7.2,   target: 8,     unit: "hrs"   },
+  sleep:       { value: 7.2,   target: 8,     unit: "hrs", score: null },
   water:       { value: 1.8,   target: 3,     unit: "L"     },
   calories:    { value: 1840,  target: 2400,  unit: "kcal"  },
 };

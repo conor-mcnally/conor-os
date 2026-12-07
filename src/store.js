@@ -9,10 +9,12 @@
 // ============================================================
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
-import { isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
+import { dateKey, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 3;
+const VERSION = 4;
+
+const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
 export function defaultState(now = new Date()) {
   // Deep copy so edits never mutate the seed data
@@ -21,13 +23,14 @@ export function defaultState(now = new Date()) {
     habits:     seed.HABITS,
     habitsWeek: weekKey(now),            // the Monday the habit pips belong to
     vitals:     seed.VITALS,
+    vitalsDate: dateKey(now),            // the day the vitals values belong to
     schedule:   seed.SCHEDULE,
     quests:     seed.QUESTS,
     campaigns:  seed.CAMPAIGNS,
     treasury:   seed.TREASURY,
     studies:    seed.STUDIES,
     motto:      seed.MOTTO,
-    archive:    { habits: [], treasury: [] }, // past weeks and months
+    archive:    EMPTY_ARCHIVE,           // past days, weeks and months
   }));
   state.treasury.month = monthKey(now);
   return state;
@@ -74,7 +77,22 @@ function migrate(state) {
     };
   }
 
-  return { ...state, schedule, treasury };
+  // v3 → v4: sleep gained a score (0–100, logged or from Garmin), and the
+  // archive gained daily vitals
+  const vitals = state.vitals.sleep.score === undefined
+    ? { ...state.vitals, sleep: { ...state.vitals.sleep, score: null } }
+    : state.vitals;
+  const archive = { ...EMPTY_ARCHIVE, ...state.archive };
+
+  return { ...state, schedule, treasury, vitals, archive };
+}
+
+// Start-of-day vitals: logged values back to zero, targets and units kept
+function freshVitals(vitals) {
+  return Object.fromEntries(Object.entries(vitals).map(([key, v]) => [
+    key,
+    key === 'sleep' ? { ...v, value: 0, score: null } : { ...v, value: 0 },
+  ]));
 }
 
 // Keep only known sections, fill missing ones from the defaults, then migrate.
@@ -86,8 +104,8 @@ function withDefaults(data) {
   return migrate(state);
 }
 
-// Start a new week / month when the date moves on. The finished week's
-// habits and month's treasury are kept in `archive`. Returns the same
+// Start a new day / week / month when the date moves on. The finished
+// day's vitals, week's habits and month's treasury are kept in `archive`. Returns the same
 // object if nothing needs to change.
 export function rollover(state, now = new Date()) {
   let next = state;
@@ -104,6 +122,20 @@ export function rollover(state, now = new Date()) {
           ...next.archive.habits,
           { week: state.habitsWeek, habits: state.habits.map(({ id, label, pips }) => ({ id, label, pips })) },
         ],
+      },
+    };
+  }
+
+  const day = dateKey(now);
+  if (state.vitalsDate !== day) {
+    const logged = Object.fromEntries(Object.entries(state.vitals).map(([key, v]) => [key, v.value]));
+    next = {
+      ...next,
+      vitals: freshVitals(state.vitals),
+      vitalsDate: day,
+      archive: {
+        ...next.archive,
+        vitals: [...next.archive.vitals, { date: state.vitalsDate, ...logged, sleepScore: state.vitals.sleep.score }],
       },
     };
   }

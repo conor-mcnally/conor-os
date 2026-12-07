@@ -31,7 +31,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - click habit pips
   - type a new quest and press Enter
   - press `+ Log pay` in the Treasury on payday, and click an expense amount to update it
-  - click a vital's number to log it
+  - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them
 - **Everything else**: hit `edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle quest priority and bar colour, and so on. Hit `done` to go back.
 - **Footer**:
@@ -43,7 +43,8 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 - **Schedule:** the block marked "Now" follows the clock.
 - **Habits:** pips run Monday to Sunday for the current week, with today highlighted. They clear every Monday.
 - **Treasury:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
-- **Archive:** each finished week of habits and month of treasury is kept in `archive`, which is included in exports.
+- **Vitals:** logged values reset to 0 at midnight, and targets are kept.
+- **Archive:** each finished day of vitals, week of habits and month of treasury is kept in `archive`, which is included in exports.
 
 Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.
 
@@ -110,12 +111,17 @@ Run with `npm run electron`.
 
 ## Garmin Sync
 
-A Python script pulls today's numbers from Garmin Connect every 15 minutes:
+The dashboard pulls today's numbers from Garmin Connect:
 - steps and sleep (they replace the manual values on the Vitals cards)
+- sleep score
 - water, if you log it in the Garmin app
-- resting heart rate, HRV, Body Battery, sleep score, stress and active calories, shown as extra tiles
+- resting heart rate, HRV, Body Battery, stress and active calories, shown as extra tiles
 
 Nourishment stays manual, because Garmin only tracks calories burned, not eaten.
+
+**Nothing to keep running.** The dashboard syncs by itself when you open it, and when you come back to its tab, if the data is more than 30 minutes old. There's also a **Sync now** link in the Vitals panel. The dev server (`npm start`) runs the sync script once each time.
+
+The dashboard only sees what your watch has uploaded to Garmin through the Garmin Connect app on your phone. If the watch hasn't synced, you can type the **sleep score** on the Slumber card yourself.
 
 **One-time setup** (needs Python 3):
 
@@ -124,14 +130,10 @@ npm run garmin:setup   # creates garmin/.venv and installs the garminconnect lib
 npm run garmin:login   # asks for your Garmin email, password and MFA code
 ```
 
-Run `garmin:login` in a normal Terminal window, because it asks you to type things. It saves a login token in `~/.garminconnect` that only you can read. Your password is never saved. If the token ever expires, run `garmin:login` again.
+Run `garmin:login` in a normal Terminal window, because it asks you to type things. It saves a login token in `~/.garminconnect` that only you can read. Your password is never saved. If the dashboard ever says the login has expired, run `garmin:login` again.
 
-**Every day**, alongside `npm start`, in a second Terminal tab:
-
-```bash
-npm run garmin         # syncs now, then every 15 minutes (Ctrl+C to stop)
-```
-
-The data is written to `garmin/garmin.json`, which git ignores, and the dashboard checks it every minute. If the sync stops, the Vitals panel says so.
+- **Sync from the terminal:** `npm run garmin` does one sync.
+- **Where the data goes:** `garmin/garmin.json`, which git ignores.
+- **Who can reach it:** the dev server only serves it to this computer, not to other devices on your network.
 
 The sync uses [`garminconnect`](https://github.com/cyberjunky/python-garminconnect), an unofficial library, because Garmin has no official API for personal accounts. If Garmin changes their site, it can break until the library is updated (`garmin/.venv/bin/pip install -U garminconnect`).

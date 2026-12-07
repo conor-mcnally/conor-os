@@ -25,14 +25,37 @@ const EXTRAS = [
     note: g => [g.hrv == null && '7-day avg', g.hrvStatus && titleCase(g.hrvStatus)].filter(Boolean).join(' · '),
   },
   { label: 'Body Battery', value: g => g.bodyBattery },
-  { label: 'Sleep score',  value: g => g.sleepScore },
   { label: 'Stress',       value: g => g.stress },
   { label: 'Active kcal',  value: g => g.activeCalories },
 ];
 
 const format = n => (n >= 1000 ? n.toLocaleString() : n);
 
-function VitalCard({ label, value, target, unit, fromGarmin, editing, onChange }) {
+// Sleep score line on the Slumber card: from Garmin if it has it, otherwise typed in
+function SleepScore({ score, fromGarmin, onSave }) {
+  if (fromGarmin != null) {
+    return <span className="font-medium text-ink">Score {fromGarmin}</span>;
+  }
+  return (
+    <span>
+      Score{' '}
+      <InlineEdit
+        type="number"
+        min={0}
+        max={100}
+        value={score ?? ''}
+        onSave={onSave}
+        label="sleep score"
+        className={score == null ? 'font-medium text-accent' : 'font-medium text-ink'}
+        inputClassName="w-14 py-0 text-xs"
+      >
+        {score ?? 'add'}
+      </InlineEdit>
+    </span>
+  );
+}
+
+function VitalCard({ label, value, target, unit, fromGarmin, editing, onChange, children }) {
   const shown = fromGarmin ?? value;
   const pct = target > 0 ? Math.min(100, Math.round((shown / target) * 100)) : 0;
   const color = pct >= 80 ? 'storm' : pct >= 50 ? 'ice' : 'gold';
@@ -71,8 +94,9 @@ function VitalCard({ label, value, target, unit, fromGarmin, editing, onChange }
           {unit}
         </label>
       ) : (
-        <div className="text-xs text-ink-muted">
-          of {format(target)} {unit}
+        <div className="flex flex-wrap gap-x-2 text-xs text-ink-muted">
+          <span>of {format(target)} {unit}</span>
+          {children}
         </div>
       )}
       <ProgressBar value={pct} color={color} className="mt-2" />
@@ -81,18 +105,31 @@ function VitalCard({ label, value, target, unit, fromGarmin, editing, onChange }
 }
 
 function SyncNote({ garmin }) {
-  const now = new Date();
+  const link = (text) => (
+    <button
+      type="button"
+      onClick={garmin.sync}
+      className="rounded px-1 font-medium text-accent hover:bg-accent-soft"
+    >
+      {text}
+    </button>
+  );
+
+  if (garmin.syncing) return <>Syncing Garmin…</>;
+  if (garmin.error) {
+    return (
+      <>
+        <span className="text-warn">Couldn't sync Garmin: {garmin.error}</span> {link('Try again')}
+      </>
+    );
+  }
   switch (garmin.status) {
     case 'ok':
-      return <>Synced from Garmin {ago(garmin.syncedAt, now)}</>;
-    case 'stale':
-      return (
-        <span className="text-warn">
-          Garmin last synced {ago(garmin.syncedAt, now)}. Is <code>npm run garmin</code> running?
-        </span>
-      );
+      return <>Garmin synced {ago(garmin.syncedAt)} · {link('Sync now')}</>;
+    case 'old':
+      return <>No Garmin data for today yet (last sync {ago(garmin.syncedAt)}) · {link('Sync now')}</>;
     case 'missing':
-      return <>Click a number to log it · Garmin not connected (see README)</>;
+      return <>Garmin not synced yet · {link('Sync now')}</>;
     default:
       return null;
   }
@@ -120,7 +157,15 @@ export default function VitalsPanel() {
             fromGarmin={g && pick ? pick(g) ?? null : null}
             editing={editing}
             onChange={(field, value) => setField(key, field, value)}
-          />
+          >
+            {key === 'sleep' && (
+              <SleepScore
+                score={vitals.sleep.score}
+                fromGarmin={g?.sleepScore ?? null}
+                onSave={score => setField('sleep', 'score', score)}
+              />
+            )}
+          </VitalCard>
         ))}
       </div>
 
