@@ -1,28 +1,21 @@
 import React from 'react';
 import { CAMPAIGNS } from '../data';
+import { Panel, ProgressBar } from './ui';
 
 export default function CampaignsPanel() {
   return (
-    <div className="panel animate-in" style={{ animationDelay: '0.25s' }}>
-      <div className="panel-corner tl" />
-      <div className="panel-corner br" />
-      <div className="panel-title">Long Campaigns</div>
-
-      {CAMPAIGNS.map((c, i) => (
-        <div key={c.id} className={i < CAMPAIGNS.length - 1 ? 'mb-[12px]' : ''}>
-          <div className="flex justify-between mb-[4px]">
-            <span className="italic text-[12px] text-[var(--text-main)]">
-              {c.label}
-            </span>
-            <span className="text-[11px] text-[var(--ice)]" style={{ fontFamily: 'var(--font-title)' }}>
-              {c.progress}%
-            </span>
+    <Panel title="Long Campaigns" delay={0.25}>
+      <div className="space-y-3">
+        {CAMPAIGNS.map(c => (
+          <div key={c.id}>
+            <div className="mb-1 flex justify-between">
+              <span className="text-[12px] italic text-ink">{c.label}</span>
+              <span className="font-title text-[11px] text-ice">{c.progress}%</span>
+            </div>
+            <ProgressBar value={c.progress} color={c.color} />
           </div>
-          <div className="xp-track">
-            <div className={`xp-fill ${c.color}`} style={{ width: `${c.progress}%` }} />
-          </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </Panel>
   );
 }

@@ -3,13 +3,13 @@ import { MOTTO } from '../data';
 
 export default function Footer() {
   return (
-    <div className="border-t border-[var(--border-faint)] pt-3 flex items-center justify-between">
-      <div className='italic text-xs text-[var(--text-dim)] tracking-wide'>
+    <footer className="flex items-center justify-between border-t border-edge-faint pt-3">
+      <div className="text-xs italic tracking-wide text-ink-dim">
         "{MOTTO}"
       </div>
-      <div className='font-[var(--font-title)] text-[8px] text-[var(--border-faint)] tracking-[3px] uppercase'>
+      <div className="font-title text-[8px] uppercase tracking-[3px] text-edge-faint">
         Codex v0.1 · Conor's Chronicle
       </div>
-    </div>
+    </footer>
   );
 }

@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-# conor-os
-A web app that acts as a personal dashboard, including to-do lists, daily tracking, financials &amp; health monitoring. Potentially more to be added soon
-=======
 # Conor/OS — Chronicle Dashboard
 
 Your personal Skyrim-themed life dashboard. Built in React.
@@ -47,11 +43,13 @@ Open it and edit freely — no React knowledge needed:
 ## File Structure
 
 ```
+tailwind.config.js         ← Skyrim palette, fonts, animations
 src/
   data.js                  ← EDIT THIS — all your content
-  index.css                ← global styles + Skyrim palette
+  index.css                ← font import + base styles
   App.js                   ← layout
   components/
+    ui.js                  ← shared Panel + ProgressBar
     Header.js              ← live clock + title
     HabitsPanel.js         ← daily rites
     VitalsPanel.js         ← steps, sleep, water, calories
@@ -99,4 +97,3 @@ Run with `npm run electron`.
 The Vitals panel is ready to receive live data.
 A Python sync script will pull steps, sleep, HRV etc. from Garmin Connect
 and write to `src/garmin.json` — the dashboard will read it automatically.
->>>>>>> af49e80 (Initial Commit)

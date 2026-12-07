@@ -16,37 +16,30 @@ export default function Header() {
   const dateStr = `${days[time.getDay()]} · ${time.getDate()} ${months[time.getMonth()]} · ${time.getFullYear()}`;
 
   return (
-    <div className='flex items-center justify-between pb-3 border-b border-[var(--border-main)] relative'>
-
+    <header className="relative flex items-center justify-between border-b border-edge pb-3">
       {/* Afterline glow */}
-      <div className='absolute bottom-[-3px] left-0 right-0 h-px bg-[rgba(100,160,220,0.08)]' />
-
+      <div className="absolute -bottom-[3px] left-0 right-0 h-px bg-[rgb(100_160_220/0.08)]" />
 
       {/* Crest + title */}
-      <div className='flex items-center gap-[14px]'>
-        <div className='w-[42px] h-[42px] bg-[rgba(18,30,50,0.9)] border border-[var(--border-glow)] flex items-center justify-center text-[20px] text-[var(--ice)]'
-          style={{clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'}}>
+      <div className="flex items-center gap-3.5">
+        <div className="flex size-[42px] items-center justify-center border border-edge-glow bg-[rgb(18_30_50/0.9)] text-[20px] text-ice [clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]">
           ᛞ
         </div>
         <div>
-          <div className='text-[17px] text-[var(--ice)] tracking-[3px] font-semibold' style={{ fontFamily: 'var(--font-title)' }}>
+          <h1 className="font-title text-[17px] font-semibold tracking-[3px] text-ice">
             Chronicle of {HERO.name}
-          </div>
-          <div className='font-[var(--font-body)] italic text-[11px] text-[var(--text-dim)] tracking-[2px]'>
+          </h1>
+          <div className="text-[11px] italic tracking-[2px] text-ink-dim">
             {HERO.title}
           </div>
         </div>
       </div>
 
       {/* Clock */}
-      <div className='text-right'>
-        <div className='font-[var(--font-title)] text-[16px] text-[var(--ice)] tracking-[2px]'>
-          {timeStr}
-        </div>
-        <div className='font-[var(--font-title)] text-[9px] text-[var(--text-dim)] tracking-[1px] mt-[2px]'>
-          {dateStr}
-        </div>
+      <div className="text-right font-title">
+        <div className="text-[16px] tracking-[2px] text-ice">{timeStr}</div>
+        <div className="mt-0.5 text-[9px] tracking-[1px] text-ink-dim">{dateStr}</div>
       </div>
-    </div>
+    </header>
   );
 }

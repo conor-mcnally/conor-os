@@ -1,39 +1,30 @@
 import React from 'react';
 import { VITALS } from '../data';
+import { Panel, ProgressBar } from './ui';
 
 function VitalCard({ label, value, target, unit }) {
   const pct = Math.min(100, Math.round((value / target) * 100));
+  const valueColor = pct >= 80 ? 'text-ice' : pct >= 50 ? 'text-ink' : 'text-ink-muted';
+
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-faint)] p-[8px] text-center">
-      <div
-        className="text-[8px] tracking-[2px] text-[var(--text-dim)] uppercase mb-[3px]"
-        style={{ fontFamily: 'var(--font-title)' }}
-      >
+    <div className="border border-edge-faint bg-card/55 p-2 text-center">
+      <div className="mb-[3px] font-title text-[8px] uppercase tracking-[2px] text-ink-dim">
         {label}
       </div>
-      <div
-        className={`text-[16px] mb-[2px] ${pct >= 80 ? 'text-[var(--ice)]' : pct >= 50 ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)]'}`}
-        style={{ fontFamily: 'var(--font-title)' }}
-      >
+      <div className={`mb-0.5 font-title text-[16px] ${valueColor}`}>
         {typeof value === 'number' && value >= 1000 ? value.toLocaleString() : value}
       </div>
-      <div className="italic text-[10px] text-[var(--text-dim)]">
+      <div className="text-[10px] italic text-ink-dim">
         {unit !== 'steps' ? `of ${target}${unit}` : `/ ${target.toLocaleString()}`}
       </div>
-      <div className="xp-track mt-[5px]">
-        <div className="xp-fill ice" style={{ width: `${pct}%` }} />
-      </div>
+      <ProgressBar value={pct} className="mt-[5px]" />
     </div>
   );
 }
 
 export default function VitalsPanel() {
   return (
-    <div className="panel animate-in" style={{ animationDelay: '0.1s' }}>
-      <div className="panel-corner tl" />
-      <div className="panel-corner br" />
-      <div className="panel-title">Vitals &amp; Endurance</div>
-
+    <Panel title="Vitals & Endurance" delay={0.1}>
       <div className="grid grid-cols-2 gap-[7px]">
         <VitalCard label="Steps"       {...VITALS.steps}    />
         <VitalCard label="Slumber"     {...VITALS.sleep}    />
@@ -41,9 +32,9 @@ export default function VitalsPanel() {
         <VitalCard label="Nourishment" {...VITALS.calories} />
       </div>
 
-      <div className="mt-[10px] italic text-[11px] text-[var(--text-dim)] text-center tracking-[1px]">
+      <div className="mt-2.5 text-center text-[11px] italic tracking-[1px] text-ink-dim">
         Garmin sync — coming soon
       </div>
-    </div>
+    </Panel>
   );
 }
