@@ -1,0 +1,58 @@
+// Date and time helpers. Everything uses the computer's local time.
+import { useEffect, useState } from 'react';
+
+const pad = n => String(n).padStart(2, '0');
+
+// 0 = Monday … 6 = Sunday
+export const dayIndex = d => (d.getDay() + 6) % 7;
+
+// "2026-12-07"
+export const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+// The Monday that starts this week, e.g. "2026-12-07"
+export const weekKey = d =>
+  dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dayIndex(d)));
+
+// "2026-12"
+export const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+export const isMonthKey = s => typeof s === 'string' && /^\d{4}-\d{2}$/.test(s);
+
+// "2026-12" → "December 2026"
+export function monthLabel(key) {
+  if (!isMonthKey(key)) return key;
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+
+// "14:30" → 870 (minutes since midnight), or null if not a valid time
+export function toMinutes(time) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time ?? '');
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  return h < 24 && m < 60 ? h * 60 + m : null;
+}
+
+// "XIV" → "14:00", or null if it isn't a Roman numeral hour (used once to
+// convert the old schedule format)
+export function romanToTime(roman) {
+  const values = { I: 1, V: 5, X: 10, L: 50 };
+  const s = String(roman ?? '').trim().toUpperCase();
+  if (!/^[IVXL]+$/.test(s)) return null;
+  let total = 0;
+  for (let i = 0; i < s.length; i++) {
+    const v = values[s[i]];
+    total += v < (values[s[i + 1]] ?? 0) ? -v : v;
+  }
+  return total >= 0 && total < 24 ? `${pad(total)}:00` : null;
+}
+
+// Current time, refreshed every `ms` milliseconds.
+export function useNow(ms = 1000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}

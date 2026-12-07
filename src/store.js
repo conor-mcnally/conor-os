@@ -9,40 +9,95 @@
 // ============================================================
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
+import { isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 1;
+const VERSION = 2;
 
-export function defaultState() {
+export function defaultState(now = new Date()) {
   // Deep copy so edits never mutate the seed data
-  return JSON.parse(JSON.stringify({
-    hero:      seed.HERO,
-    habits:    seed.HABITS,
-    vitals:    seed.VITALS,
-    schedule:  seed.SCHEDULE,
-    quests:    seed.QUESTS,
-    campaigns: seed.CAMPAIGNS,
-    treasury:  seed.TREASURY,
-    studies:   seed.STUDIES,
-    motto:     seed.MOTTO,
+  const state = JSON.parse(JSON.stringify({
+    hero:       seed.HERO,
+    habits:     seed.HABITS,
+    habitsWeek: weekKey(now),            // the Monday the habit pips belong to
+    vitals:     seed.VITALS,
+    schedule:   seed.SCHEDULE,
+    quests:     seed.QUESTS,
+    campaigns:  seed.CAMPAIGNS,
+    treasury:   seed.TREASURY,
+    studies:    seed.STUDIES,
+    motto:      seed.MOTTO,
+    archive:    { habits: [], treasury: [] }, // past weeks and months
   }));
+  state.treasury.month = monthKey(now);
+  return state;
 }
 
 const SECTIONS = Object.keys(defaultState());
 
-// Keep only known sections, filling any missing ones from the defaults.
+// Bring data saved by older versions up to date.
+function migrate(state) {
+  // v1 → v2: schedule times were Roman numeral hours ("XIV") with a manual
+  // `active` flag; now they're "14:00" and "now" follows the clock.
+  const schedule = state.schedule.map(({ active, ...slot }) => ({
+    ...slot,
+    time: /^\d{1,2}:\d{2}$/.test(slot.time ?? '') ? slot.time : romanToTime(slot.time) ?? '',
+  }));
+  // v1 → v2: treasury month was free text ("May"); now it's "2026-12"
+  const treasury = isMonthKey(state.treasury.month)
+    ? state.treasury
+    : { ...state.treasury, month: monthKey(new Date()) };
+  return { ...state, schedule, treasury };
+}
+
+// Keep only known sections, fill missing ones from the defaults, then migrate.
 function withDefaults(data) {
   const state = defaultState();
   for (const key of SECTIONS) {
     if (data && data[key] !== undefined) state[key] = data[key];
   }
-  return state;
+  return migrate(state);
+}
+
+// Start a new week / month when the date moves on. The finished week's
+// habits and month's treasury are kept in `archive`. Returns the same
+// object if nothing needs to change.
+export function rollover(state, now = new Date()) {
+  let next = state;
+
+  const week = weekKey(now);
+  if (state.habitsWeek !== week) {
+    next = {
+      ...next,
+      habits: next.habits.map(h => ({ ...h, pips: Array(7).fill(false) })),
+      habitsWeek: week,
+      archive: {
+        ...next.archive,
+        habits: [
+          ...next.archive.habits,
+          { week: state.habitsWeek, habits: state.habits.map(({ id, label, pips }) => ({ id, label, pips })) },
+        ],
+      },
+    };
+  }
+
+  const month = monthKey(now);
+  if (state.treasury.month !== month) {
+    next = {
+      ...next,
+      // Income and expenses carry over as next month's starting budget
+      treasury: { ...state.treasury, month },
+      archive: { ...next.archive, treasury: [...next.archive.treasury, state.treasury] },
+    };
+  }
+
+  return next;
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? withDefaults(JSON.parse(raw).data) : defaultState();
+    return rollover(raw ? withDefaults(JSON.parse(raw).data) : defaultState());
   } catch (err) {
     console.error('Could not load saved data, using defaults', err);
     return defaultState();
@@ -85,7 +140,7 @@ export function parseBackup(text) {
   if (!data || typeof data !== 'object' || !SECTIONS.some(key => key in data)) {
     throw new Error("That file doesn't look like a Conor/OS backup.");
   }
-  return withDefaults(data);
+  return rollover(withDefaults(data));
 }
 
 // ── React wiring ───────────────────────────────────────────
@@ -94,8 +149,12 @@ const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
+  const now = useNow(60000);
 
   useEffect(() => { save(state); }, [state]);
+
+  // Roll over to a new week / month if the app is left open past midnight
+  useEffect(() => { setState(s => rollover(s, now)); }, [now]);
 
   // Keep several open tabs in sync
   useEffect(() => {

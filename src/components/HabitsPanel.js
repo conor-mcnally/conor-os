@@ -1,37 +1,60 @@
 import React, { useState } from 'react';
-import { useList } from '../store';
+import { useList, useSection } from '../store';
+import { dayIndex, useNow } from '../time';
 import { AddButton, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-function Pip({ on, label, onClick }) {
+function Pip({ on, label, isToday, isFuture, onClick }) {
+  // Days still to come can't be ticked yet (but a stray tick can be cleared)
+  const locked = isFuture && !on;
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={locked}
       aria-label={label}
       aria-pressed={on}
-      title={label}
-      className={`size-4 rounded border transition-colors ${
-        on ? 'border-accent bg-accent' : 'border-line-strong bg-surface hover:border-accent'
-      }`}
+      title={locked ? `${label} (not yet)` : label}
+      className={`size-4 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        on ? 'border-accent bg-accent' : 'border-line-strong bg-surface enabled:hover:border-accent'
+      } ${isToday ? 'ring-2 ring-accent/30 ring-offset-1' : ''}`}
     />
   );
 }
 
+// "2026-12-07" → "7 Dec"
+function shortDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
 export default function HabitsPanel() {
   const [habits, { add, update, remove }] = useList('habits');
+  const [week] = useSection('habitsWeek');
   const [editing, setEditing] = useState(false);
+  const today = dayIndex(useNow(60000));
 
   const togglePip = (id, day) =>
     update(id, h => ({ pips: h.pips.map((on, i) => (i === day ? !on : on)) }));
 
   return (
-    <Panel title="Daily Rites" delay={0.05} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel
+      title="Daily Rites"
+      aside={`Week of ${shortDate(week)}`}
+      delay={0.05}
+      editing={editing}
+      onToggleEdit={() => setEditing(e => !e)}
+    >
       {!editing && habits.length > 0 && (
         <div className="mb-1.5 flex justify-end gap-1" aria-hidden>
-          {DAYS.map(day => (
-            <span key={day} className="w-4 text-center text-xs font-medium text-ink-faint">{day[0]}</span>
+          {DAYS.map((day, i) => (
+            <span
+              key={day}
+              className={`w-4 text-center text-xs ${i === today ? 'font-bold text-accent' : 'font-medium text-ink-faint'}`}
+            >
+              {day[0]}
+            </span>
           ))}
         </div>
       )}
@@ -57,6 +80,8 @@ export default function HabitsPanel() {
                     key={day}
                     on={on}
                     label={`${habit.label}, ${DAYS[day]}`}
+                    isToday={day === today}
+                    isFuture={day > today}
                     onClick={() => togglePip(habit.id, day)}
                   />
                 ))}

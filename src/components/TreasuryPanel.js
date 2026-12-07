@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { newId, useSection } from '../store';
+import { monthLabel } from '../time';
 import { AddButton, NumberField, Panel, RemoveButton, TextField } from './ui';
 
 const ROW = 'flex items-center justify-between gap-2 py-2 text-sm';
@@ -17,24 +18,12 @@ export default function TreasuryPanel() {
 
   return (
     <Panel
-      title={`Treasury · ${treasury.month}`}
+      title={`Treasury · ${monthLabel(treasury.month)}`}
       delay={0.3}
       editing={editing}
       onToggleEdit={() => setEditing(e => !e)}
     >
       <div className="divide-y divide-line">
-        {editing && (
-          <div className={ROW}>
-            <span className="text-ink-muted">Month</span>
-            <TextField
-              value={treasury.month}
-              onChange={month => set({ month })}
-              aria-label="Month"
-              className="w-28 text-right"
-            />
-          </div>
-        )}
-
         <div className={ROW}>
           <span className="text-ink-muted">Spoils of labour</span>
           {editing ? (

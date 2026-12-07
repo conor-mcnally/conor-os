@@ -38,6 +38,12 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - `Import` restores a backup.
   - `Reset` goes back to the starting data.
 
+**Follows the calendar automatically:**
+- **Schedule:** the block marked "Now" follows the clock.
+- **Habits:** pips run Monday to Sunday for the current week, with today highlighted. They clear every Monday.
+- **Treasury:** shows the current month. Income and expenses carry over into each new month as the starting budget.
+- **Archive:** each finished week of habits and month of treasury is kept in `archive`, which is included in exports.
+
 Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.
 
 `src/data.js` holds the **starting data** for a fresh dashboard. Editing it won't change a dashboard that has already saved data; use `Reset` to reload from it.
@@ -50,7 +56,8 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 tailwind.config.js         ← Skyrim palette, fonts, animations
 src/
   data.js                  ← starting data for a fresh dashboard
-  store.js                 ← saving/loading, backups
+  store.js                 ← saving/loading, backups, weekly/monthly rollover
+  time.js                  ← date & time helpers
   index.css                ← font import + base styles
   App.js                   ← layout
   components/

@@ -14,7 +14,8 @@ export const HERO = {
 };
 
 // --- HABITS ---
-// pips: array of 7 booleans (Mon–Sun), true = completed
+// pips: array of 7 booleans (Mon–Sun) for the current week, true = completed.
+// They clear every Monday; past weeks are kept in the archive.
 export const HABITS = [
   { id: 1, label: "Dawn run",   pips: [true, true, true, true, true, false, false] },
   { id: 2, label: "Cold plunge",pips: [true, true, true, true, true, true,  true ] },
@@ -33,14 +34,14 @@ export const VITALS = {
 };
 
 // --- SCHEDULE ---
-// time: display string, active: true for the current block
+// time: 24-hour start time. The block that's on "now" follows the clock.
 export const SCHEDULE = [
-  { id: 1, time: "VII",  label: "Dawn protocol",       detail: "run & chronicle",     active: false },
-  { id: 2, time: "IX",   label: "Deep craft",          detail: "forge the dashboard", active: false },
-  { id: 3, time: "XII",  label: "Midday rest",         detail: "& wandering",         active: false },
-  { id: 4, time: "XIV",  label: "Council of allies",   detail: "client call",         active: true  },
-  { id: 5, time: "XVI",  label: "Apprenticeship hour", detail: "learning block",      active: false },
-  { id: 6, time: "XIX",  label: "Evening vigil",       detail: "wind-down",           active: false },
+  { id: 1, time: "07:00", label: "Dawn protocol",       detail: "run & chronicle"     },
+  { id: 2, time: "09:00", label: "Deep craft",          detail: "forge the dashboard" },
+  { id: 3, time: "12:00", label: "Midday rest",         detail: "& wandering"         },
+  { id: 4, time: "14:00", label: "Council of allies",   detail: "client call"         },
+  { id: 5, time: "16:00", label: "Apprenticeship hour", detail: "learning block"      },
+  { id: 6, time: "19:00", label: "Evening vigil",       detail: "wind-down"           },
 ];
 
 // --- QUESTS (tasks) ---
@@ -66,9 +67,9 @@ export const CAMPAIGNS = [
 ];
 
 // --- TREASURY (finance) ---
-// expenses are negative amounts
+// expenses are negative amounts. The month is filled in automatically, and
+// income + expenses carry over into each new month.
 export const TREASURY = {
-  month: "May",
   income: 3200,
   expenses: [
     { id: 1, label: "Keep & lodging",      amount: -900 },

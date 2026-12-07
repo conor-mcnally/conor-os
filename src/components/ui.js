@@ -89,6 +89,19 @@ export function TextField({ value, onChange, className = '', ...props }) {
   );
 }
 
+// Native time picker; value is "HH:MM" (24-hour) or "".
+export function TimeField({ value, onChange, className = '', ...props }) {
+  return (
+    <input
+      type="time"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className={`${FIELD} tabular-nums ${className}`}
+      {...props}
+    />
+  );
+}
+
 function toNumber(text, min, max) {
   if (text.trim() === '') return null;
   const n = Number(text);
