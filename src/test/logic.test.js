@@ -70,3 +70,19 @@ describe('emojis', () => {
   test.each([['Mum’s birthday', '🎂'], ['Ibiza trip', '✈️'], ['Dentist', '📅']])(
     'event %s → %s', (name, emoji) => expect(eventEmoji(name)).toBe(emoji));
 });
+
+describe('streaks from other apps', () => {
+  test('duolingo: live until a whole day is missed; dots from the streak days', async () => {
+    const { summarise } = await import('../streaks');
+    const now = D(8, 10);
+    const s = summarise('duolingo', { streak: 5, start: '2026-12-03', end: '2026-12-07' }, now);
+    expect([s.streak, s.doneToday, s.days.has('2026-12-03'), s.days.has('2026-12-08')]).toEqual([5, false, true, false]);
+    expect(summarise('duolingo', { streak: 5, start: '2026-12-01', end: '2026-12-06' }, now).streak).toBe(0);
+    expect(summarise('duolingo', { streak: 1, start: '2026-12-08', end: '2026-12-08' }, now).doneToday).toBe(true);
+  });
+  test('chess: counts days played in a row', async () => {
+    const { summarise } = await import('../streaks');
+    const s = summarise('chess', { days: ['2026-12-01', '2026-12-06', '2026-12-07', '2026-12-08'] }, D(8, 10));
+    expect([s.streak, s.doneToday]).toEqual([3, true]);
+  });
+});

@@ -3,7 +3,8 @@ import { useCopy } from '../copy';
 import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
 import { doneDays } from '../habits';
-import { dayIndex, streakFrom, useNow } from '../time';
+import { addDays, dayIndex, streakFrom, useNow } from '../time';
+import { SERVICES, summarise, useOnlineStreak } from '../streaks';
 import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -34,6 +35,62 @@ function DayDot({ day, on, isToday, isFuture, habit, onClick }) {
   );
 }
 
+// A Duolingo / Chess.com streak, read from the site: same look as a habit,
+// but the day dots and "done today" come from your activity there.
+function OnlineStreakRow({ service, username, week, today, now }) {
+  const copy = useCopy();
+  const { data, error, loading, reload } = useOnlineStreak(service.id, username);
+  const s = data ? summarise(service.id, data, now) : null;
+  const status = error
+    ? <span className="text-danger" title={error}>Couldn't load · <button type="button" onClick={reload} className="underline hover:no-underline">retry</button></span>
+    : !s
+      ? <span className="text-ink-faint">{loading ? 'Loading…' : ' '}</span>
+      : <span className={s.streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}>{s.streak > 0 ? copy.streak(s.streak) : copy.noStreak}</span>;
+
+  return (
+    <div className="py-2">
+      <div className="flex items-start gap-2.5">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg" aria-hidden>{service.icon}</div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm text-ink">
+            {service.name} <span className="text-xs text-ink-faint">· {data?.username ?? username}</span>
+          </div>
+          <div className="text-xs">{status}</div>
+        </div>
+        {s && (s.doneToday
+          ? <span className="shrink-0 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-accent">✓ {copy.habitLogged}</span>
+          : (
+            <a
+              href={service.url}
+              target="_blank"
+              rel="noreferrer"
+              title={`Not done on ${service.name} today: open ${service.name}`}
+              className="shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-xs font-semibold text-ink-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              Open ↗
+            </a>
+          ))}
+      </div>
+      <div className="mt-1.5 flex gap-1 pl-[46px]" aria-label={`${service.name} this week`}>
+        {DAYS.map((day, i) => {
+          const on = Boolean(s?.days.has(addDays(week, i)));
+          return (
+            <span
+              key={day}
+              title={`${day}${on ? `: done on ${service.name}` : ''}`}
+              className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
+                on ? 'bg-success text-on-accent' : `bg-subtle text-ink-muted ${i > today ? 'opacity-50' : ''}`
+              } ${i === today ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`}
+            >
+              {day[0]}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // "2026-12-07" → "7 Dec"
 function shortDate(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -45,6 +102,7 @@ export default function HabitsPanel() {
   const [focusId, setFocusId] = useState(null); // newly added habit, to focus its name
   const [week] = useSection('habitsWeek');
   const [archive] = useSection('archive');
+  const [linked = {}, setLinked] = useSection('streaks');
   const [editing, setEditing] = useState(false);
   const copy = useCopy();
   const now = useNow(60000);
@@ -125,12 +183,36 @@ export default function HabitsPanel() {
             </div>
           );
         })}
+        {!editing && SERVICES.filter(svc => String(linked[svc.id] ?? '').trim()).map(svc => (
+          <OnlineStreakRow key={svc.id} service={svc} username={linked[svc.id].trim()} week={week} today={today} now={now} />
+        ))}
       </div>
 
       {editing && (
         <AddButton onClick={() => setFocusId(add({ label: '', pips: Array(7).fill(false) }))}>
           {copy.addHabit}
         </AddButton>
+      )}
+
+      {editing && (
+        <div className="mt-4 space-y-2 border-t border-line pt-3">
+          <div className="text-xs font-semibold text-ink-muted">Streaks from other apps</div>
+          {SERVICES.map(svc => (
+            <label key={svc.id} className="flex items-center gap-1.5">
+              <span className="w-10 text-center text-base" aria-hidden>{svc.icon}</span>
+              <TextField
+                value={linked[svc.id] ?? ''}
+                onChange={v => setLinked(l => ({ ...l, [svc.id]: v.trim() }))}
+                aria-label={`${svc.name} username`}
+                placeholder={`${svc.name} username`}
+                className="flex-1"
+              />
+            </label>
+          ))}
+          <p className="text-xs text-ink-faint">
+            Leave empty to hide. Only your username is sent, to read your public profile. Chess.com counts days in a row you finished a game.
+          </p>
+        </div>
       )}
     </Panel>
   );

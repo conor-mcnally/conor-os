@@ -27,6 +27,10 @@
 //   POST /calendar/select              { id, selected } show / hide a calendar
 //   (logic in server/calendar.js)
 //
+//   GET  /streaks/duolingo?username=…  Duolingo streak (public profile)
+//   GET  /streaks/chess?username=…     days in a row with a finished Chess.com game
+//   (add &fresh=1 to skip the 10-minute cache; logic in server/streaks.js)
+//
 // Everything only answers requests from this computer: the dev server is
 // reachable from other devices on the network, and this is personal data.
 // Passwords and codes are passed to the Python script on stdin and are never
@@ -36,6 +40,7 @@ const crypto = require('crypto');
 const calendar = require('./calendar');
 const state = require('./state');
 const backups = require('./backups');
+const streaks = require('./streaks');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
@@ -213,6 +218,12 @@ module.exports = function (app) {
       const body = await readJsonBody(req);
       return calendar.setSelected(String(body.id), body.selected);
     });
+  });
+
+  // ── Streaks from Duolingo and Chess.com ────────────────────
+  app.get('/streaks/:service', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, () => streaks.streakFor(req.params.service, req.query.username, { fresh: req.query.fresh === '1' }));
   });
 
   // ── Garmin ────────────────────────────────────────────────
