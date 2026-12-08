@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
-import { AddButton, BAR_COLORS, ColorSwatch, Panel, ProgressSlider, RemoveButton, TextField } from './ui';
+import { AddButton, BAR_COLORS, ColorSwatch, named, Panel, ProgressSlider, RemoveButton, TextField } from './ui';
 
 export default function CampaignsPanel() {
-  const [campaigns, { add, update, remove }] = useList('campaigns');
+  const [campaigns, { add, update, remove, setAll }] = useList('campaigns');
+  const [focusId, setFocusId] = useState(null); // newly added goal, to focus its name
   const [editing, setEditing] = useState(false);
   const copy = useCopy();
 
@@ -12,7 +13,7 @@ export default function CampaignsPanel() {
     update(c.id, { color: BAR_COLORS[(BAR_COLORS.indexOf(c.color) + 1) % BAR_COLORS.length] });
 
   return (
-    <Panel title={copy.goals} delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title={copy.goals} delay={0.25} editing={editing} onToggleEdit={() => { if (editing) setAll(list => list.filter(named)); setFocusId(null); setEditing(e => !e); }}>
       <div className="space-y-2.5">
         {campaigns.map(c => (
           <div key={c.id}>
@@ -22,6 +23,8 @@ export default function CampaignsPanel() {
                   value={c.label}
                   onChange={label => update(c.id, { label })}
                   aria-label="Goal"
+                  placeholder={copy.newGoal}
+                  autoFocus={c.id === focusId}
                   className="flex-1"
                 />
                 <ColorSwatch color={c.color} onClick={() => cycleColor(c)} />
@@ -45,7 +48,7 @@ export default function CampaignsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: copy.newGoal, progress: 0, color: 'ice' })}>
+        <AddButton onClick={() => setFocusId(add({ label: '', progress: 0, color: 'ice' }))}>
           {copy.addGoal}
         </AddButton>
       )}

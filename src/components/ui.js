@@ -254,6 +254,10 @@ export function InlineEdit({ value, onSave, type = 'text', min, max, label, clas
   );
 }
 
+// Items added in edit mode start unnamed; when you press Done, ones you
+// never named are dropped rather than left as blank rows.
+export const named = (item) => String(item.label ?? '').trim() !== '';
+
 // ── Buttons ────────────────────────────────────────────────
 
 export function RemoveButton({ label, onClick }) {

@@ -339,7 +339,12 @@ export function useSection(key) {
 export function useList(key) {
   const [items, setItems] = useSection(key);
   const actions = useMemo(() => ({
-    add:    (item) => setItems(list => [...list, { id: newId(), ...item }]),
+    // Returns the new item's id (so a panel can focus its name box)
+    add: (item) => {
+      const id = newId();
+      setItems(list => [...list, { id, ...item }]);
+      return id;
+    },
     update: (id, patch) => setItems(list => list.map(it =>
       it.id === id ? { ...it, ...(typeof patch === 'function' ? patch(it) : patch) } : it)),
     remove: (id) => setItems(list => list.filter(it => it.id !== id)),

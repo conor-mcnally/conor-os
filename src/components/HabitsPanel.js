@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList, useSection } from '../store';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
-import { AddButton, LogButton, Panel, RemoveButton, TextField } from './ui';
+import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -51,7 +51,8 @@ function shortDate(key) {
 }
 
 export default function HabitsPanel() {
-  const [habits, { add, update, remove }] = useList('habits');
+  const [habits, { add, update, remove, setAll }] = useList('habits');
+  const [focusId, setFocusId] = useState(null); // newly added habit, to focus its name
   const [week] = useSection('habitsWeek');
   const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
@@ -68,7 +69,7 @@ export default function HabitsPanel() {
       aside={`Week of ${shortDate(week)}`}
       delay={0.05}
       editing={editing}
-      onToggleEdit={() => setEditing(e => !e)}
+      onToggleEdit={() => { if (editing) setAll(list => list.filter(named)); setFocusId(null); setEditing(e => !e); }}
     >
       <div className={editing ? 'space-y-2' : 'divide-y divide-line'}>
         {habits.map(habit => {
@@ -79,6 +80,8 @@ export default function HabitsPanel() {
                   value={habit.label}
                   onChange={label => update(habit.id, { label })}
                   aria-label="Habit name"
+                  placeholder={copy.newHabit}
+                  autoFocus={habit.id === focusId}
                   className="flex-1"
                 />
                 <RemoveButton label={habit.label} onClick={() => remove(habit.id)} />
@@ -123,7 +126,7 @@ export default function HabitsPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: copy.newHabit, pips: Array(7).fill(false) })}>
+        <AddButton onClick={() => setFocusId(add({ label: '', pips: Array(7).fill(false) }))}>
           {copy.addHabit}
         </AddButton>
       )}

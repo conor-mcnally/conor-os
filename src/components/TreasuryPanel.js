@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
-import { AddButton, DateField, InlineEdit, NumberField, Panel, RemoveButton, TextField } from './ui';
+import { AddButton, DateField, InlineEdit, named, NumberField, Panel, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
 function money(n) {
@@ -105,6 +105,7 @@ export default function TreasuryPanel() {
   const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
+  const [focusId, setFocusId] = useState(null); // newly added expense, to focus its name
   const copy = useCopy();
 
   const range = monthRange(treasury.month);
@@ -131,7 +132,12 @@ export default function TreasuryPanel() {
       title={`${copy.money} · ${monthLabel(treasury.month)}`}
       delay={0.3}
       editing={editing}
-      onToggleEdit={() => setEditing(e => !e)}
+      onToggleEdit={() => {
+        // Expenses added but never named (and still £0) are dropped
+        if (editing) setList('expenses', list => list.filter(e => named(e) || e.amount !== 0));
+        setFocusId(null);
+        setEditing(x => !x);
+      }}
     >
       {/* ── Money in ────────────────────────── */}
       <div className={SUBHEAD}>
@@ -210,6 +216,8 @@ export default function TreasuryPanel() {
                 value={e.label}
                 onChange={label => updateIn('expenses', e.id, { label })}
                 aria-label="Expense"
+                placeholder="New expense"
+                autoFocus={e.id === focusId}
                 className="w-0 flex-1"
               />
               <button
@@ -261,7 +269,7 @@ export default function TreasuryPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => setList('expenses', list => [...list, { id: newId(), label: 'New expense', amount: 0, fixed: false }])}>
+        <AddButton onClick={() => { const id = newId(); setFocusId(id); setList('expenses', list => [...list, { id, label: '', amount: 0, fixed: false }]); }}>
           Add expense
         </AddButton>
       )}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { dateKey, streakFrom, useNow } from '../time';
-import { AddButton, LogButton, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
+import { AddButton, LogButton, named, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
 
 // Each topic has a streak (from "Log today") and an optional target:
 //   days  — logged days count towards it, e.g. 12 of 30 days
@@ -25,7 +25,7 @@ function progressOf(study) {
   return { done, total: t.total, unit: t.type === 'days' ? 'days' : t.unit || 'units' };
 }
 
-function StudyEditor({ study, onChange, onRemove }) {
+function StudyEditor({ study, onChange, onRemove, placeholder, focus }) {
   const t = study.target;
   const setTarget = (patch) => onChange({ target: { ...t, ...patch } });
 
@@ -42,6 +42,8 @@ function StudyEditor({ study, onChange, onRemove }) {
           value={study.label}
           onChange={label => onChange({ label })}
           aria-label="Topic"
+          placeholder={placeholder}
+          autoFocus={focus}
           className="flex-1"
         />
         <RemoveButton label={study.label} onClick={onRemove} />
@@ -145,13 +147,14 @@ function StudyView({ study, today, onChange }) {
 }
 
 export default function StudiesPanel() {
-  const [studies, { add, update, remove }] = useList('studies');
+  const [studies, { add, update, remove, setAll }] = useList('studies');
+  const [focusId, setFocusId] = useState(null); // newly added topic, to focus its name
   const [editing, setEditing] = useState(false);
   const copy = useCopy();
   const today = dateKey(useNow(60000));
 
   return (
-    <Panel title={copy.learning} delay={0.35} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+    <Panel title={copy.learning} delay={0.35} editing={editing} onToggleEdit={() => { if (editing) setAll(list => list.filter(named)); setFocusId(null); setEditing(e => !e); }}>
       <div className="divide-y divide-line">
         {studies.map(s =>
           editing ? (
@@ -160,6 +163,8 @@ export default function StudiesPanel() {
               study={s}
               onChange={patch => update(s.id, patch)}
               onRemove={() => remove(s.id)}
+              placeholder={copy.newTopic}
+              focus={s.id === focusId}
             />
           ) : (
             <StudyView key={s.id} study={s} today={today} onChange={patch => update(s.id, patch)} />
@@ -168,7 +173,7 @@ export default function StudiesPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: copy.newTopic, icon: '📚', log: [], target: DEFAULT_TARGET.days })}>
+        <AddButton onClick={() => setFocusId(add({ label: '', icon: '📚', log: [], target: DEFAULT_TARGET.days }))}>
           {copy.addTopic}
         </AddButton>
       )}

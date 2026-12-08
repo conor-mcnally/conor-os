@@ -3,7 +3,7 @@ import { useCalendar } from '../calendar';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { toMinutes, useNow } from '../time';
-import { AddButton, Panel, RemoveButton, TextField, TimeField } from './ui';
+import { AddButton, named, Panel, RemoveButton, TextField, TimeField } from './ui';
 
 // Blocks in start-time order; ones without a valid time go last.
 const byTime = (a, b) => (toMinutes(a.time) ?? Infinity) - (toMinutes(b.time) ?? Infinity);
@@ -43,20 +43,21 @@ function SlotView({ slot, state }) {
   );
 }
 
-function SlotEditor({ slot, onChange, onRemove }) {
+function SlotEditor({ slot, onChange, onRemove, focus }) {
   return (
     <div className="flex items-center gap-1.5">
       <TimeField
         value={slot.time}
         onChange={time => onChange({ time })}
         aria-label="Start time"
+        autoFocus={focus}
         className="w-[6.5rem]"
       />
       <TextField
         value={slot.label}
         onChange={label => onChange({ label })}
         aria-label="Block name"
-        placeholder="Block"
+        placeholder="New block"
         className="flex-1 font-medium"
       />
       <TextField
@@ -174,14 +175,17 @@ export default function SchedulePanel() {
 function RoutineBlocks({ title, now, onConnect }) {
   const [schedule, { add, update, remove, setAll }] = useList('schedule');
   const [editing, setEditing] = useState(false);
+  const [focusId, setFocusId] = useState(null); // newly added block, to focus its time
 
   const sorted = [...schedule].sort(byTime);
   const currentId = currentSlotId(sorted, now);
   const currentIndex = sorted.findIndex(s => s.id === currentId);
 
   const toggleEdit = () => {
-    // Rows keep their place while editing, then settle into time order
-    if (editing) setAll(list => [...list].sort(byTime));
+    // Rows keep their place while editing, then settle into time order;
+    // blocks added but never named are dropped
+    if (editing) setAll(list => list.filter(named).sort(byTime));
+    setFocusId(null);
     setEditing(e => !e);
   };
 
@@ -195,6 +199,7 @@ function RoutineBlocks({ title, now, onConnect }) {
                 slot={slot}
                 onChange={patch => update(slot.id, patch)}
                 onRemove={() => remove(slot.id)}
+                focus={slot.id === focusId}
               />
             ))
           : sorted.map((slot, i) => (
@@ -207,7 +212,7 @@ function RoutineBlocks({ title, now, onConnect }) {
       </div>
 
       {editing ? (
-        <AddButton onClick={() => add({ time: '', label: 'New block', detail: '' })}>
+        <AddButton onClick={() => setFocusId(add({ time: '', label: '', detail: '' }))}>
           Add block
         </AddButton>
       ) : (
