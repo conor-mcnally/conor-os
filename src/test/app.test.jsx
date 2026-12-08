@@ -1,0 +1,60 @@
+// The whole dashboard in a simulated browser
+import { createRoot } from 'react-dom/client';
+import { act } from 'react-dom/test-utils';
+import App from '../App';
+import { StoreProvider } from '../store';
+import { GarminProvider } from '../garmin';
+import { CalendarProvider } from '../calendar';
+
+let container;
+let root;
+const flush = async () => { for (let i = 0; i < 5; i++) await act(async () => { await Promise.resolve(); }); };
+const panel = (title) => [...container.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith(title));
+const titles = () => [...container.querySelectorAll('section h2 > span:first-child')].map(s => s.textContent.replace(/ · .*/, ''));
+const button = (scope, text) => [...scope.querySelectorAll('button')].find(b => b.textContent.trim().endsWith(text) || b.getAttribute('aria-label') === text);
+const saved = () => JSON.parse(localStorage.getItem('conor-os')).data;
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 9, 10, 0)); // a Wednesday
+  // The local server isn't running in tests: calendar has nothing connected, the rest fails quietly
+  vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/calendar/status'
+    ? { ok: true, status: 200, json: async () => ({ apple: null, links: [] }) }
+    : { ok: false, status: 404, json: async () => ({}) })));
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => {
+    root.render(<StoreProvider><GarminProvider><CalendarProvider><App /></CalendarProvider></GarminProvider></StoreProvider>);
+  });
+  await flush();
+});
+afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
+
+test('every default module renders', () => {
+  expect(titles()).toEqual(['Weather', 'Habits', 'Health', 'Schedule', 'Tasks', 'Countdowns', 'Goals', 'Money']);
+});
+
+test('logging a habit for today', () => {
+  // "Study" isn't done yet on Wednesday in the starting data
+  const study = [...panel('Habits').querySelectorAll('.py-2')].find(r => r.textContent.includes('Study'));
+  act(() => button(study, 'Log today').click());
+  expect(button(study, 'Done today')).toBeTruthy();
+  expect(saved().habits.find(h => h.label === 'Study').pips[2]).toBe(true); // Wednesday
+});
+
+test('customise: remove a module, then add it back', () => {
+  act(() => button(container.querySelector('header'), 'Customise').click());
+  act(() => button(container, 'Remove Goals').click());
+  expect(saved().layout[2]).not.toContain('goals');
+  act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
+  act(() => [...container.querySelectorAll('[role="menuitem"]')].find(i => i.textContent.startsWith('Goals')).click());
+  expect(saved().layout[0]).toContain('goals');
+});
+
+test('Skyrim theme renames things', () => {
+  act(() => container.querySelector('header button[aria-haspopup="dialog"]').click());
+  act(() => [...container.querySelectorAll('[role="dialog"] > div > button')].find(b => b.lastElementChild.textContent.startsWith('Skyrim')).click());
+  expect(document.documentElement.dataset.theme).toBe('skyrim');
+  expect(titles()).toContain('Active Quests');
+});

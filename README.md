@@ -16,9 +16,12 @@ npm install
 
 ### 2. Run locally
 ```bash
-npm start
+npm start          # dev server at http://localhost:3000 (opens your browser)
+npm test           # run the tests
+npm run build      # production build into dist/
+npm run preview    # serve that build (Garmin and calendars still work)
 ```
-Opens at `http://localhost:3000` in your browser.
+Built with [Vite](https://vite.dev). The dev server only listens on this computer.
 
 ---
 
@@ -62,69 +65,48 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 
 ```
 tailwind.config.js         ← maps Tailwind colours/fonts to the theme variables
+index.html                 ← page shell (applies your theme before it draws)
+vite.config.mjs            ← Vite setup; adds the local routes below to its server
+server/routes.js           ← local routes for Garmin and calendars (this computer only)
 garmin/sync.py             ← Garmin → dashboard sync script
 server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
 src/
   data.js                  ← starting data for a fresh dashboard
-  store.js                 ← saving/loading, backups, weekly/monthly rollover
-  garmin.js                ← reads the Garmin sync file
-  setupProxy.js            ← dev server routes for Garmin and calendars
-  calendar.js              ← calendar connection + events for the days on show
+  store.jsx                ← saving/loading, backups, weekly/monthly rollover
+  garmin.jsx               ← reads the Garmin sync file
+  calendar.jsx             ← calendar connection + events for the days on show
   schedule.js              ← calendar maths: routine days, overlap layout
   time.js                  ← date & time helpers
+  index.jsx                ← starts the app
   index.css                ← font import + base styles
+  test/                    ← tests (npm test)
   themes.css               ← each theme's colours and fonts
   themes.js                ← list of themes shown in the picker, and any labels a theme renames
   copy.js                  ← the app's labels (panel titles, buttons)
-  App.js                   ← page frame (header, dashboard, footer)
+  App.jsx                  ← page frame (header, dashboard, footer)
   layout.js                ← which modules show where; move / add / remove
   modules.js               ← the list of modules (panels)
   emoji.js                 ← picks an emoji for a habit from its name
   components/
-    Dashboard.js           ← the module columns and Customise mode
-    ui.js                  ← shared Panel, ProgressBar, form fields
-    Header.js              ← live clock + title
-    WeatherPanel.js        ← forecast (Open-Meteo)
-    CountdownsPanel.js     ← days until your dates
-    HabitsPanel.js         ← weekly habit tracker
-    VitalsPanel.js         ← steps, sleep, water, calories, Garmin stats
-    SchedulePanel.js       ← calendar: day / week grid, routine editor
-    QuestsPanel.js         ← tasks + quick add
-    CampaignsPanel.js      ← goals with progress bars
-    TreasuryPanel.js       ← money in, expenses, what's left
-    Footer.js              ← motto, export / import / reset
+    Dashboard.jsx          ← the module columns and Customise mode
+    ui.jsx                 ← shared Panel, ProgressBar, form fields
+    Header.jsx             ← live clock + title
+    WeatherPanel.jsx       ← forecast (Open-Meteo)
+    CountdownsPanel.jsx    ← days until your dates
+    HabitsPanel.jsx        ← weekly habit tracker
+    VitalsPanel.jsx        ← steps, sleep, water, calories, Garmin stats
+    SchedulePanel.jsx      ← calendar: day / week grid, routine editor
+    QuestsPanel.jsx        ← tasks + quick add
+    CampaignsPanel.jsx     ← goals with progress bars
+    TreasuryPanel.jsx      ← money in, expenses, what's left
+    Footer.jsx             ← motto, export / import / reset
 ```
 
 ---
 
-## Making it a Desktop App (Electron)
+## Desktop App (later)
 
-When you're ready to run this as a proper native window:
-
-```bash
-npm install --save-dev electron concurrently wait-on
-```
-
-Then add to `package.json`:
-```json
-"main": "electron/main.js",
-"scripts": {
-  "electron": "concurrently \"npm start\" \"wait-on http://localhost:3000 && electron .\""
-}
-```
-
-Create `electron/main.js`:
-```js
-const { app, BrowserWindow } = require('electron');
-app.whenReady().then(() => {
-  const win = new BrowserWindow({ width: 1400, height: 860, frame: false });
-  win.loadURL('http://localhost:3000');
-});
-```
-
-Run with `npm run electron`.
-
----
+The plan is to package the dashboard as a Mac app with Electron, which pairs well with Vite. It isn't set up yet.
 
 ## Calendars
 

@@ -6,12 +6,14 @@
     "ical.js": "^2.2.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1",
     "tsdav": "^2.5.2"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "garmin:setup": "node scripts/garmin.js setup",
     "garmin:login": "node scripts/garmin.js login",
     "garmin": "node scripts/garmin.js sync"
@@ -29,8 +31,13 @@
     ]
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.5.0",
+    "express": "^5.3.0",
+    "jsdom": "^31.0.1",
     "postcss": "^8.5.15",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

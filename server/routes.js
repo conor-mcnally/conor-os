@@ -1,4 +1,5 @@
-// Dev-server hooks (Create React App loads this automatically).
+// The dashboard's local routes, added to Vite's dev server by the plugin in
+// vite.config.mjs (also used by `npm run preview`).
 //
 //   GET  /garmin.json      the file written by the Garmin sync (garmin/garmin.json).
 //                          It lives outside public/ so a sync doesn't reload the page.
@@ -24,8 +25,8 @@
 // stored or logged.
 const fs = require('fs');
 const crypto = require('crypto');
-const calendar = require('../server/calendar');
-const garmin = require('../server/garmin'); // paths, Python, install: per macOS / Windows / Linux
+const calendar = require('./calendar');
+const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
 
