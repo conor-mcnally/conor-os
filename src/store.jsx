@@ -67,7 +67,6 @@ const RETEXT = {
   },
   quests: {
     1: { label: ['Finish the dashboard artefact', 'Finish the dashboard'] },
-    2: { label: ['Dispatch payment to Liam', 'Send payment to Liam'] },
     3: { label: ['Review the treasury ledger', "Review this month's budget"] },
     4: { label: ["Seek the healer's counsel", "Book a doctor's appointment"] },
     5: { label: ['Rewrite the scrolls of record', 'Tidy up my records'] },

@@ -94,3 +94,14 @@ test('today at a glance: shows the day, hides and comes back in Customise', () =
   act(() => [...container.querySelectorAll('button')].find(b => b.textContent === '+ Today at a glance').click());
   expect(strip()).not.toBeNull();
 });
+
+test('a new user is asked their name', () => {
+  const h1 = () => container.querySelector('h1');
+  expect(h1().textContent).toBe('Good morning · Add your name');
+  act(() => button(h1(), '· Add your name').click());
+  const input = h1().querySelector('input[aria-label="your name"]');
+  act(() => { Simulate.change(input, { target: { value: 'Sam' } }); });
+  act(() => input.blur());
+  expect(h1().textContent).toBe('Good morning, Sam');
+  expect(container.querySelector('header').textContent).toContain('S');
+});

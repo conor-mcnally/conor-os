@@ -7,8 +7,9 @@
 //  (export a backup first if you want to keep your data).
 // ============================================================
 
+// name: empty until you add it (the header asks)
 export const HERO = {
-  name: "Conor",
+  name: "",
   title: "Personal dashboard",
 };
 
@@ -51,23 +52,23 @@ export const SCHEDULE = [
 // --- TASKS ---
 // priority: "urgent" | "soon" | "low"
 // done: true | false
+// A few starter tasks that double as a quick tour
 export const QUESTS = [
-  { id: 1, label: "Finish the dashboard",             priority: "urgent", done: false },
-  { id: 2, label: "Send payment to Liam",             priority: "urgent", done: false },
-  { id: 3, label: "Review this month's budget",       priority: "low",    done: true  },
-  { id: 4, label: "Book a doctor's appointment",      priority: "soon",   done: false },
-  { id: 5, label: "Tidy up my records",               priority: "low",    done: false },
-  { id: 6, label: "Study chapters 4 and 5",           priority: "low",    done: false },
+  { id: 1, label: "Add your name (click “Add your name” at the top)",  priority: "urgent", done: false },
+  { id: 2, label: "Tick this task off",                                priority: "urgent", done: false },
+  { id: 3, label: "Pick a theme with the ◐ button",                    priority: "soon",   done: false },
+  { id: 4, label: "Press Customise to arrange your modules",            priority: "soon",   done: false },
+  { id: 5, label: "Connect a calendar (under Schedule)",                priority: "low",    done: false },
+  { id: 6, label: "Look around",                                        priority: "low",    done: true  },
 ];
 
 // --- GOALS ---
 // progress: 0–100
 // color: "ice" | "fire" | "void" | "storm" | "gold"
 export const CAMPAIGNS = [
-  { id: 1, label: "Save £10k",                   progress: 68, color: "ice"   },
-  { id: 2, label: "Run a half-marathon",          progress: 42, color: "fire"  },
-  { id: 3, label: "Launch the side project",      progress: 25, color: "void"  },
-  { id: 4, label: "Get good at React",            progress: 61, color: "storm" },
+  { id: 1, label: "Save £1,000",             progress: 30, color: "ice"   },
+  { id: 2, label: "Read 12 books this year", progress: 15, color: "fire"  },
+  { id: 3, label: "Learn something new",     progress: 50, color: "storm" },
 ];
 
 // --- MONEY ---

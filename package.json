@@ -1,11 +1,10 @@
 {
   "name": "conor-os",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "express": "^5.3.0",
     "ical.js": "^2.2.1",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
     "tsdav": "^2.5.2"
   },
   "scripts": {
@@ -16,7 +15,12 @@
     "test:watch": "vitest",
     "garmin:setup": "node scripts/garmin.js setup",
     "garmin:login": "node scripts/garmin.js login",
-    "garmin": "node scripts/garmin.js sync"
+    "garmin": "node scripts/garmin.js sync",
+    "app": "vite build && electron .",
+    "app:check": "vite build && CONOR_OS_SMOKE_TEST=1 electron .",
+    "dist:mac": "vite build && electron-builder --mac",
+    "dist:win": "vite build && electron-builder --win",
+    "release": "node scripts/release.js"
   },
   "browserslist": {
     "production": [
@@ -33,11 +37,60 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.5.0",
-    "express": "^5.3.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "jsdom": "^31.0.1",
     "postcss": "^8.5.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "tailwindcss": "^3.4.19",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
+  },
+  "description": "A personal life dashboard: habits, health, schedule, tasks, money and more.",
+  "main": "electron/main.cjs",
+  "author": "conor-mcnally",
+  "build": {
+    "appId": "com.conoros.dashboard",
+    "productName": "Conor-OS",
+    "directories": {
+      "output": "release"
+    },
+    "asar": false,
+    "files": [
+      "dist/**",
+      "electron/**",
+      "server/**",
+      "!server/**/*.test.js",
+      "garmin/sync.py",
+      "garmin/requirements.txt",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
   }
 }

@@ -20,17 +20,20 @@ export default function Header({ customising, onCustomise }) {
     <header className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <div className="flex size-11 items-center justify-center rounded-xl bg-accent font-display text-lg font-semibold text-on-accent">
-          {hero.name.charAt(0).toUpperCase()}
+          {hero.name ? hero.name.charAt(0).toUpperCase() : '👋'}
         </div>
         <div>
           <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
-            {copy.titleBeforeName(time.getHours())}
+            {hero.name ? copy.titleBeforeName(time.getHours()) : copy.titleBeforeName(time.getHours()).replace(/,?\s*$/, ' ')}
             <InlineEdit
               value={hero.name}
               onSave={name => setHero(h => ({ ...h, name }))}
               label="your name"
+              className={hero.name ? '' : 'text-base font-medium text-accent'}
               inputClassName="w-40 text-lg font-semibold"
-            />
+            >
+              {hero.name || '· Add your name'}
+            </InlineEdit>
           </h1>
           <div className="text-sm text-ink-muted">
             <InlineEdit

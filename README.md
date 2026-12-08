@@ -72,6 +72,9 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 tailwind.config.js         ← maps Tailwind colours/fonts to the theme variables
 index.html                 ← page shell (applies your theme before it draws)
 vite.config.mjs            ← Vite setup; adds the local routes below to its server
+electron/main.cjs          ← the desktop app: runs the server, opens the window
+electron/updates.cjs       ← checks GitHub for a newer release
+scripts/release.js         ← build both apps and publish a GitHub release
 server/routes.js           ← local routes: data file, backups, Garmin, calendars (this computer only)
 server/paths.js            ← the data folder (~/.conor-os)
 server/state.js            ← your data file
@@ -101,6 +104,7 @@ src/
   components/
     Dashboard.jsx          ← the module columns and Customise mode
     Glance.jsx             ← Today at a glance strip
+    UpdateBanner.jsx       ← "Update available" in the desktop app
     ui.jsx                 ← shared Panel, ProgressBar, form fields
     Header.jsx             ← live clock + title
     WeatherPanel.jsx       ← forecast (Open-Meteo)
@@ -119,9 +123,29 @@ src/
 
 ---
 
-## Desktop App (later)
+## Desktop App
 
-The plan is to package the dashboard as a Mac app with Electron, which pairs well with Vite. It isn't set up yet.
+Conor/OS runs as a desktop app (Electron) for macOS and Windows. It runs the same local server itself, so there's no `npm start`, and uses the same data folder (`~/.conor-os`) as the browser version, so nothing needs moving.
+
+```bash
+npm run app          # build and open the desktop app
+npm run app:check    # build, open it hidden, check it loads, quit
+npm run dist:mac     # Mac app → release/Conor-OS-<version>-arm64.dmg (Apple Silicon) and Conor-OS-<version>.dmg (Intel)
+npm run dist:win     # Windows installer → release/Conor-OS Setup <version>.exe
+```
+
+The apps aren't signed, so the first time they're opened:
+- **Mac:** if macOS says it can't check the app, open **System Settings → Privacy & Security** and choose **Open Anyway** (or right-click the app → Open).
+- **Windows:** at "Windows protected your PC", choose **More info → Run anyway**.
+
+**Releasing an update.** Bump the version, then publish:
+
+```bash
+npm version minor --no-git-tag-version
+npm run release -- "What changed"
+```
+
+This builds both apps and creates a GitHub release. Installed copies check GitHub when they open (and every 6 hours) and show an **Update available** banner with a download link. Installing the new version replaces the app and leaves your data alone.
 
 ## Calendars
 
