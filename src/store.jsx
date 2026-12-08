@@ -14,7 +14,7 @@ import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 11;
+const VERSION = 12;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -33,6 +33,8 @@ export function defaultState(now = new Date()) {
     motto:      seed.MOTTO,
     theme:      'light',
     countdowns: seed.COUNTDOWNS,
+    // Which sections the weekly review shows
+    review:     { sections: { sleep: true, habits: true, health: true, money: true, mood: false, insights: true } },
     moods:      [],                       // { date, score 1–5, note }, one per day
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)

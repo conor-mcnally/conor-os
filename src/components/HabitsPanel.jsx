@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
-import { addDays, dayIndex, streakFrom, useNow } from '../time';
+import { doneDays } from '../habits';
+import { dayIndex, streakFrom, useNow } from '../time';
 import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -31,18 +32,6 @@ function DayDot({ day, on, isToday, isFuture, habit, onClick }) {
       {day[0]}
     </button>
   );
-}
-
-// Every day a habit was done: this week's pips plus past weeks in the archive
-function doneDays(habit, week, archive) {
-  const days = [];
-  const add = (weekStart, pips) => pips.forEach((on, i) => { if (on) days.push(addDays(weekStart, i)); });
-  add(week, habit.pips);
-  for (const past of archive.habits) {
-    const old = past.habits.find(h => h.id === habit.id);
-    if (old) add(past.week, old.pips);
-  }
-  return days;
 }
 
 // "2026-12-07" → "7 Dec"

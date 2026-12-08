@@ -27,6 +27,7 @@ export const THEMES = [
       weather:     'Signs in the Sky',
       countdowns:  'Prophecies',
       mood:        'Spirit',
+      review:      'Chronicle of the Week',
       newCountdown:'New prophecy',
 
       tasks:       'Active Quests',
@@ -70,6 +71,7 @@ export const THEMES = [
       weather:     'weather --now',
       countdowns:  'countdown',
       mood:        'mood.log',
+      review:      'review --week',
       newCountdown:'new_countdown',
 
       tasks:       'todo.txt',
@@ -111,6 +113,7 @@ export const THEMES = [
       weather:     'Planetary Conditions',
       countdowns:  'Mission Countdowns',
       mood:        'Crew Morale',
+      review:      "Captain's Log",
       newCountdown:'New countdown',
 
       tasks:       'Active Missions',

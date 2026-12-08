@@ -3,6 +3,7 @@ import WeatherPanel from './components/WeatherPanel';
 import CountdownsPanel from './components/CountdownsPanel';
 import HabitsPanel from './components/HabitsPanel';
 import MoodPanel from './components/MoodPanel';
+import ReviewPanel from './components/ReviewPanel';
 import VitalsPanel from './components/VitalsPanel';
 import SchedulePanel from './components/SchedulePanel';
 import QuestsPanel from './components/QuestsPanel';
@@ -19,5 +20,6 @@ export const MODULES = {
   tasks:    { title: 'tasks',    Component: QuestsPanel,    about: 'To-do list with priorities' },
   goals:    { title: 'goals',    Component: CampaignsPanel, about: 'Long-term goals with progress' },
   money:    { title: 'money',    Component: TreasuryPanel,  about: 'Pay, expenses and what’s left' },
+  review:   { title: 'review',   Component: ReviewPanel,    about: 'Your week: sleep, habits and insights' },
   mood:     { title: 'mood',     Component: MoodPanel,      about: 'How you feel each day' },
 };

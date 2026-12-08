@@ -58,8 +58,9 @@ describe('module layout', () => {
   test('clean and introduce new modules once', () => {
     expect(cleanLayout([['habits', 'nope', 'habits'], ['tasks']])).toEqual([['habits'], ['tasks'], []]);
     const old = [['habits'], ['schedule'], ['goals']];
-    expect(introduceModules(old, 10)).toEqual([['weather', 'habits'], ['schedule'], ['countdowns', 'goals']]);
-    expect(introduceModules(old, 11)).toBe(old);
+    expect(introduceModules(old, 10)).toEqual([['weather', 'habits'], ['schedule'], ['review', 'countdowns', 'goals']]);
+    expect(introduceModules(old, 11)).toEqual([['habits'], ['schedule'], ['review', 'goals']]);
+    expect(introduceModules(old, 12)).toBe(old);
   });
 });
 

@@ -32,7 +32,7 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 test('every default module renders', () => {
-  expect(titles()).toEqual(['Weather', 'Habits', 'Health', 'Schedule', 'Tasks', 'Countdowns', 'Goals', 'Money']);
+  expect(titles()).toEqual(['Weather', 'Habits', 'Health', 'Schedule', 'Tasks', 'Weekly review', 'Countdowns', 'Goals', 'Money']);
 });
 
 test('logging a habit for today', () => {

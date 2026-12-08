@@ -3,12 +3,12 @@
 // it). Pure functions, no components, so the store can use them too.
 
 // 'mood' isn't in the default layout: add it with Customise if you want it
-export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'countdowns', 'goals', 'money', 'mood'];
+export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'review', 'countdowns', 'goals', 'money', 'mood'];
 
 export const DEFAULT_LAYOUT = [
   ['weather', 'habits', 'health'],
   ['schedule', 'tasks'],
-  ['countdowns', 'goals', 'money'],
+  ['review', 'countdowns', 'goals', 'money'],
 ];
 
 // Modules added in later versions, put on existing dashboards once:
@@ -16,6 +16,7 @@ export const DEFAULT_LAYOUT = [
 const INTRODUCED = [
   [11, 'weather', 0, 0],
   [11, 'countdowns', 2, 0],
+  [12, 'review', 2, 0],
 ];
 
 // For data saved by an older version: place modules it hasn't seen yet.
