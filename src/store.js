@@ -10,10 +10,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
+import { cleanLayout, DEFAULT_LAYOUT } from './layout';
 import { dateKey, daysBefore, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 8;
+const VERSION = 9;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -32,6 +33,7 @@ export function defaultState(now = new Date()) {
     studies:    seed.STUDIES,
     motto:      seed.MOTTO,
     theme:      'light',
+    layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)
     archive:    EMPTY_ARCHIVE,           // past days, weeks and months
   }));
   state.treasury.month = monthKey(now);
@@ -182,6 +184,8 @@ function migrate(state) {
     treasury,
     vitals,
     archive,
+    // v8 → v9: customisable layout; tidy whatever was saved
+    layout: cleanLayout(state.layout),
   };
 }
 

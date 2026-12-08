@@ -5,7 +5,7 @@ import ThemePicker from './ThemePicker';
 import { useNow } from '../time';
 import { InlineEdit } from './ui';
 
-export default function Header() {
+export default function Header({ customising, onCustomise }) {
   const [hero, setHero] = useSection('hero');
   const time = useNow(1000);
   const copy = useCopy();
@@ -44,7 +44,23 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        <ThemePicker />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onCustomise}
+            aria-pressed={customising}
+            title={customising ? 'Finish arranging' : 'Add, remove and move modules'}
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              customising
+                ? 'border-accent bg-accent text-on-accent'
+                : 'border-line bg-surface text-ink-muted hover:border-accent hover:text-ink'
+            }`}
+          >
+            <span aria-hidden className="text-sm leading-none">▦</span>
+            {customising ? 'Done' : 'Customise'}
+          </button>
+          <ThemePicker />
+        </div>
         <div className="text-right">
           <div className="font-display text-xl font-semibold tabular-nums text-ink">{timeStr}</div>
           <div className="text-sm text-ink-muted">{dateStr}</div>

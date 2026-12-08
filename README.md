@@ -37,6 +37,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
+- **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
 - **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark, Skyrim, Paper, Terminal and Starship. Skyrim, Terminal and Starship also rename the app's labels (e.g. Active Quests, `todo.txt`, Active Missions). Your own entries are never renamed.
 - **Footer**:
   - `Export` downloads a JSON backup of everything.
@@ -74,8 +75,11 @@ src/
   themes.css               ← each theme's colours and fonts
   themes.js                ← list of themes shown in the picker, and any labels a theme renames
   copy.js                  ← the app's labels (panel titles, buttons)
-  App.js                   ← layout
+  App.js                   ← page frame (header, dashboard, footer)
+  layout.js                ← which modules show where; move / add / remove
+  modules.js               ← the list of modules (panels)
   components/
+    Dashboard.js           ← the module columns and Customise mode
     ui.js                  ← shared Panel, ProgressBar, form fields
     Header.js              ← live clock + title
     HabitsPanel.js         ← weekly habit tracker
