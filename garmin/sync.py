@@ -2,10 +2,11 @@
 """Garmin Connect → Conor/OS sync.
 
 Fetches today's health numbers from Garmin Connect and writes them to
-garmin/garmin.json, which the dashboard reads.
+garmin/garmin.json, which the dashboard reads. Usually the dashboard runs
+this for you (Connect Garmin, Sync now); from a terminal:
 
-    npm run garmin:login   log in once (asks for email, password, MFA code)
-    npm run garmin         sync now, then again every 15 minutes
+    npm run garmin:login   log in (asks for email, password, MFA code)
+    npm run garmin         sync once
 
 Login saves a token in ~/.garminconnect (readable only by you). Your
 password is never saved. Uses the unofficial `garminconnect` library,
@@ -52,6 +53,49 @@ def login() -> None:
     print("Now run:  npm run garmin")
 
 
+# Used by the dashboard's Connect Garmin dialog (via the dev server). Details
+# arrive as JSON on stdin, never in arguments, and the result is one line of
+# JSON on stdout: {"status": "ok"|"needs_mfa"|"error", ...}.
+
+def _friendly(e: Exception) -> str:
+    text = str(e)
+    if isinstance(e, GarminConnectTooManyRequestsError):
+        return "Garmin says there have been too many login attempts. Wait a few minutes and try again."
+    if isinstance(e, GarminConnectAuthenticationError) and "401" in text:
+        return "Garmin didn't accept that email and password."
+    return text or e.__class__.__name__
+
+
+def _finish(api: Garmin) -> dict:
+    api.client.dump(TOKENS)  # save the login token; this login mode doesn't do it itself
+    return {"status": "ok", "name": api.get_full_name()}
+
+
+def login_json() -> dict:
+    details = json.loads(sys.stdin.read() or "{}")
+    api = Garmin(details.get("email", "").strip(), details.get("password", ""), return_on_mfa=True)
+    status, state = api.login()
+    if status == "needs_mfa":
+        return {"status": "needs_mfa", "state": state}
+    return _finish(api)
+
+
+def resume_json() -> dict:
+    details = json.loads(sys.stdin.read() or "{}")
+    api = Garmin()
+    api.resume_login(details["state"], str(details.get("code", "")).strip())
+    return _finish(api)
+
+
+def run_json(fn) -> int:
+    try:
+        result = fn()
+    except Exception as e:  # noqa: BLE001 — reported to the dashboard
+        result = {"status": "error", "error": _friendly(e)}
+    print(json.dumps(result))
+    return 0 if result["status"] != "error" else 1
+
+
 def connect() -> Garmin:
     api = Garmin()
     try:
@@ -95,6 +139,7 @@ def fetch(api: Garmin, day: str) -> dict:
 
     return {
         "date": day,
+        "account": api.get_full_name(),
         "syncedAt": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "steps": _num(summary.get("totalSteps")),
         "stepGoal": _num(summary.get("dailyStepGoal")),
@@ -142,15 +187,21 @@ def sync_once(api: Garmin) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", nargs="?", choices=["login", "sync"], default="sync")
+    parser.add_argument("command", nargs="?", choices=["login", "resume", "sync"], default="sync")
+    parser.add_argument("--json", action="store_true",
+                        help="login/resume: read details as JSON on stdin, reply in JSON (used by the dashboard)")
     parser.add_argument("--watch", type=float, metavar="MINUTES",
                         help="keep syncing every MINUTES (minimum %d)" % MIN_INTERVAL)
     args = parser.parse_args()
 
     try:
         if args.command == "login":
+            if args.json:
+                return run_json(login_json)
             login()
             return 0
+        if args.command == "resume":
+            return run_json(resume_json)
 
         api = connect()
         if not args.watch:

@@ -107,16 +107,22 @@ function VitalCard({ label, value, target, unit, fromGarmin, editing, onChange, 
 }
 
 function SyncNote({ garmin }) {
-  const link = (text) => (
+  const link = (text, onClick = garmin.sync) => (
     <button
       type="button"
-      onClick={garmin.sync}
+      onClick={onClick}
       className="rounded px-1 font-medium text-accent hover:bg-accent-soft"
     >
       {text}
     </button>
   );
+  // "Garmin" opens the connection settings
+  const garminLink = link('Garmin', garmin.openDialog);
 
+  if (!garmin.connection.loaded) return null;
+  if (!garmin.connection.connected) {
+    return <>Click a number to log it · {link('Connect Garmin', garmin.openDialog)} to fill these in automatically</>;
+  }
   if (garmin.syncing) return <>Syncing Garmin…</>;
   if (garmin.error) {
     return (
@@ -127,11 +133,11 @@ function SyncNote({ garmin }) {
   }
   switch (garmin.status) {
     case 'ok':
-      return <>Garmin synced {ago(garmin.syncedAt)} · {link('Sync now')}</>;
+      return <>{garminLink} synced {ago(garmin.syncedAt)} · {link('Sync now')}</>;
     case 'old':
-      return <>No Garmin data for today yet (last sync {ago(garmin.syncedAt)}) · {link('Sync now')}</>;
+      return <>No {garminLink} data for today yet (last sync {ago(garmin.syncedAt)}) · {link('Sync now')}</>;
     case 'missing':
-      return <>Garmin not synced yet · {link('Sync now')}</>;
+      return <>{garminLink} connected, not synced yet · {link('Sync now')}</>;
     default:
       return null;
   }

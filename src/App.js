@@ -8,6 +8,7 @@ import CampaignsPanel from './components/CampaignsPanel';
 import TreasuryPanel from './components/TreasuryPanel';
 import StudiesPanel from './components/StudiesPanel';
 import Footer from './components/Footer';
+import GarminDialog from './components/GarminDialog';
 
 export default function App() {
   return (
@@ -38,6 +39,8 @@ export default function App() {
 
         <Footer />
       </div>
+
+      <GarminDialog />
     </div>
   );
 }

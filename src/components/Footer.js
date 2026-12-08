@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { defaultState, downloadBackup, parseBackup, useSection, useStore } from '../store';
+import { useGarmin } from '../garmin';
 import { InlineEdit } from './ui';
 
 const LINK = 'rounded-md px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink';
@@ -8,6 +9,7 @@ export default function Footer() {
   const { state, setState } = useStore();
   const [motto, setMotto] = useSection('motto');
   const fileInput = useRef(null);
+  const garmin = useGarmin();
 
   const importBackup = async (e) => {
     const file = e.target.files[0];
@@ -43,6 +45,7 @@ export default function Footer() {
       </div>
 
       <div className="flex items-center gap-1">
+        <button type="button" className={LINK} onClick={garmin.openDialog}>Garmin</button>
         <button type="button" className={LINK} onClick={() => downloadBackup(state)}>Export</button>
         <button type="button" className={LINK} onClick={() => fileInput.current.click()}>Import</button>
         <button type="button" className={`${LINK} hover:text-danger`} onClick={reset}>Reset</button>
