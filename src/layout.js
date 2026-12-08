@@ -2,13 +2,32 @@
 // in any column are hidden (their data is kept, so adding one back restores
 // it). Pure functions, no components, so the store can use them too.
 
-export const MODULE_IDS = ['habits', 'health', 'schedule', 'tasks', 'goals', 'money'];
+export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'countdowns', 'goals', 'money'];
 
 export const DEFAULT_LAYOUT = [
-  ['habits', 'health'],
+  ['weather', 'habits', 'health'],
   ['schedule', 'tasks'],
-  ['goals', 'money'],
+  ['countdowns', 'goals', 'money'],
 ];
+
+// Modules added in later versions, put on existing dashboards once:
+// [version that added it, module, column, position]
+const INTRODUCED = [
+  [11, 'weather', 0, 0],
+  [11, 'countdowns', 2, 0],
+];
+
+// For data saved by an older version: place modules it hasn't seen yet.
+// (Only once: if you remove one afterwards, it stays removed.)
+export function introduceModules(layout, savedVersion) {
+  let next = layout;
+  for (const [version, id, column, position] of INTRODUCED) {
+    if (savedVersion < version && !findModule(next, id)) {
+      next = next.map((col, c) => (c === column ? [...col.slice(0, position), id, ...col.slice(position)] : col));
+    }
+  }
+  return next;
+}
 
 // How wide each column is relative to the others
 export const COLUMN_WIDTHS = [1, 1.5, 1];

@@ -1,4 +1,6 @@
 // The dashboard's modules: one panel each. Where they go is in layout.js.
+import WeatherPanel from './components/WeatherPanel';
+import CountdownsPanel from './components/CountdownsPanel';
 import HabitsPanel from './components/HabitsPanel';
 import VitalsPanel from './components/VitalsPanel';
 import SchedulePanel from './components/SchedulePanel';
@@ -8,6 +10,8 @@ import TreasuryPanel from './components/TreasuryPanel';
 
 // `title` is the key of the module's name in copy.js, so themes can rename it
 export const MODULES = {
+  weather:    { title: 'weather',    Component: WeatherPanel,    about: 'Now, the next 12 hours and 3 days' },
+  countdowns: { title: 'countdowns', Component: CountdownsPanel, about: 'Days until the dates you care about' },
   habits:   { title: 'habits',   Component: HabitsPanel,    about: 'Daily habits with streaks' },
   health:   { title: 'health',   Component: VitalsPanel,    about: 'Steps, sleep, water and Garmin stats' },
   schedule: { title: 'schedule', Component: SchedulePanel,  about: 'Calendar and your routine' },

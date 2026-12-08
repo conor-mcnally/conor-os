@@ -10,11 +10,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
-import { cleanLayout, DEFAULT_LAYOUT } from './layout';
+import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 10;
+const VERSION = 11;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -32,6 +32,8 @@ export function defaultState(now = new Date()) {
     treasury:   seed.TREASURY,
     motto:      seed.MOTTO,
     theme:      'light',
+    countdowns: seed.COUNTDOWNS,
+    weather:    { place: null },          // { name, detail, lat, lon } once chosen
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)
     archive:    EMPTY_ARCHIVE,           // past days, weeks and months
   }));
@@ -109,7 +111,8 @@ function withEndsAndDays(schedule) {
 }
 
 // Bring data saved by older versions up to date.
-function migrate(state) {
+// `savedVersion`: the VERSION the data was saved with (0 if unknown)
+function migrate(state, savedVersion) {
   // v1 → v2: schedule times were Roman numeral hours ("XIV") with a manual
   // `active` flag; now they're "14:00" and "now" follows the clock.
   const schedule = state.schedule.map(({ active, ...slot }) => ({
@@ -170,7 +173,7 @@ function migrate(state) {
     vitals,
     archive,
     // v8 → v9: customisable layout; tidy whatever was saved
-    layout: cleanLayout(state.layout),
+    layout: introduceModules(cleanLayout(state.layout), savedVersion),
   };
 }
 
@@ -183,7 +186,7 @@ function freshVitals(vitals) {
 }
 
 // Keep only known sections, fill missing ones from the defaults, then migrate.
-function withDefaults(data) {
+function withDefaults(data, savedVersion = 0) {
   const state = defaultState();
   for (const key of SECTIONS) {
     if (data && data[key] !== undefined) state[key] = data[key];
@@ -193,7 +196,7 @@ function withDefaults(data) {
   if (data && Array.isArray(data.studies) && data.studies.length && !state.archive?.learning) {
     state.archive = { ...state.archive, learning: data.studies };
   }
-  return migrate(state);
+  return migrate(state, savedVersion);
 }
 
 // Start a new day / week / month when the date moves on. The finished
@@ -253,7 +256,9 @@ export function rollover(state, now = new Date()) {
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return rollover(raw ? withDefaults(JSON.parse(raw).data) : defaultState());
+    if (!raw) return rollover(defaultState());
+    const saved = JSON.parse(raw);
+    return rollover(withDefaults(saved.data, saved.version ?? 0));
   } catch (err) {
     console.error('Could not load saved data, using defaults', err);
     return defaultState();
@@ -296,7 +301,7 @@ export function parseBackup(text) {
   if (!data || typeof data !== 'object' || !SECTIONS.some(key => key in data)) {
     throw new Error("That file doesn't look like a Conor/OS backup.");
   }
-  return rollover(withDefaults(data));
+  return rollover(withDefaults(data, (data === parsed.data && parsed.version) || 0));
 }
 
 // ── React wiring ───────────────────────────────────────────

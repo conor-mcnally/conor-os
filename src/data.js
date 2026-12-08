@@ -86,5 +86,13 @@ export const TREASURY = {
   ],
 };
 
+// --- COUNTDOWNS ---
+// date: "YYYY-MM-DD". yearly: true repeats every year (birthdays, Christmas…).
+// icon: optional; otherwise an emoji is picked from the name.
+export const COUNTDOWNS = [
+  { id: 1, label: "Christmas", date: "2026-12-25", yearly: true },
+  { id: 2, label: "New Year",  date: "2027-01-01", yearly: true },
+];
+
 // --- MOTTO ---
 export const MOTTO = "Small steps, every day.";

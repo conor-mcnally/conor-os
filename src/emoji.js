@@ -65,6 +65,37 @@ const RULES = [
 
 export const FALLBACK_EMOJI = '⭐';
 
+// Extra patterns for countdowns (events rather than habits)
+const EVENT_RULES = [
+  [/\b(birthday|bday)/, '🎂'],
+  [/\b(christmas|xmas)/, '🎄'],
+  [/\b(new year|nye)/, '🎆'],
+  [/\b(halloween)/, '🎃'],
+  [/\b(easter)/, '🐣'],
+  [/\b(valentine)/, '💘'],
+  [/\b(anniversary)/, '💞'],
+  [/\b(wedding|engagement)/, '💍'],
+  [/\b(baby|due date)/, '👶'],
+  [/\b(holiday|trip|travel|flight|vacation|abroad|getaway)/, '✈️'],
+  [/\b(festival|concert|gig|tour)/, '🎵'],
+  [/\b(exam|test|deadline|interview|presentation)/, '📝'],
+  [/\b(graduat)/, '🎓'],
+  [/\b(move|moving|new flat|new house)/, '🏠'],
+  [/\b(race|half.?marathon|marathon|parkrun|10k|5k)/, '🏃'],
+  [/\b(payday|pay day)/, '💷'],
+  [/\b(match|game)/, '🏟️'],
+  [/\b(party)/, '🎉'],
+];
+
+// Emoji for a countdown: event patterns first, then habit ones, then 📅
+export function eventEmoji(name) {
+  const text = String(name || '').toLowerCase().trim();
+  const rule = EVENT_RULES.find(([pattern]) => pattern.test(text));
+  if (rule) return rule[1];
+  const fromHabits = emojiFor(text);
+  return fromHabits === FALLBACK_EMOJI ? '📅' : fromHabits;
+}
+
 export function emojiFor(name) {
   const text = String(name || '').toLowerCase().trim();
   if (!text) return FALLBACK_EMOJI;

@@ -24,6 +24,9 @@ export const THEMES = [
       calories:    'Nourishment',
 
       schedule:    "Today's Campaign",
+      weather:     'Signs in the Sky',
+      countdowns:  'Prophecies',
+      newCountdown:'New prophecy',
 
       tasks:       'Active Quests',
       newTaskHint: 'Add a quest and press Enter',
@@ -63,6 +66,9 @@ export const THEMES = [
       calories:    'kcal_in',
 
       schedule:    'cron',
+      weather:     'weather --now',
+      countdowns:  'countdown',
+      newCountdown:'new_countdown',
 
       tasks:       'todo.txt',
       newTaskHint: 'type a task, press enter',
@@ -100,6 +106,9 @@ export const THEMES = [
       calories:    'Fuel intake',
 
       schedule:    'Mission Timeline',
+      weather:     'Planetary Conditions',
+      countdowns:  'Mission Countdowns',
+      newCountdown:'New countdown',
 
       tasks:       'Active Missions',
       newTaskHint: 'Log a mission and press Enter',

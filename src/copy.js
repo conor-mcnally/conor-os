@@ -25,6 +25,9 @@ export const PLAIN = {
   calories:    'Calories eaten',
 
   schedule:    'Schedule',
+  weather:     'Weather',
+  countdowns:  'Countdowns',
+  newCountdown:'New countdown',
 
   tasks:       'Tasks',
   newTaskHint: 'Add a task and press Enter',
