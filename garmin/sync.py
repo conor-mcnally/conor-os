@@ -30,7 +30,10 @@ from garminconnect import (
 )
 
 TOKENS = os.path.expanduser(os.getenv("GARMINTOKENS", "~/.garminconnect"))
-OUT = Path(__file__).resolve().parent / "garmin.json"
+OUT = Path(__file__).resolve().parent / "garmin.json"           # today
+HISTORY = Path(__file__).resolve().parent / "history.json"     # every day synced, for the weekly review
+HISTORY_DAYS = 28        # fill in days Garmin already has, this far back…
+BACKFILL_PER_SYNC = 8    # …a few at a time, to go easy on Garmin
 MIN_INTERVAL = 5  # minutes; Garmin rate-limits aggressive polling
 
 
@@ -130,6 +133,13 @@ def _num(value, scale=1.0, digits=None):
     return round(value, digits) if digits is not None else value
 
 
+def _clock(local_ms):
+    """Garmin's "local" timestamps are your wall-clock time stored as if UTC."""
+    if not isinstance(local_ms, (int, float)) or local_ms <= 0:
+        return None
+    return dt.datetime.fromtimestamp(local_ms / 1000, dt.timezone.utc).strftime("%H:%M")
+
+
 def fetch(api: Garmin, day: str) -> dict:
     summary = _safe(api.get_user_summary, day)
     sleep = _safe(api.get_sleep_data, day).get("dailySleepDTO") or {}
@@ -137,6 +147,7 @@ def fetch(api: Garmin, day: str) -> dict:
     hydration = _safe(api.get_hydration_data, day)
 
     sleep_score = ((sleep.get("sleepScores") or {}).get("overall") or {}).get("value")
+    hours = lambda key: _num(sleep.get(key), 1 / 3600, 2)
 
     return {
         "date": day,
@@ -146,6 +157,13 @@ def fetch(api: Garmin, day: str) -> dict:
         "stepGoal": _num(summary.get("dailyStepGoal")),
         "sleepHours": _num(sleep.get("sleepTimeSeconds"), 1 / 3600, 1),
         "sleepScore": _num(sleep_score),
+        # When you fell asleep and woke up (your local time, "HH:MM")
+        "bedtime": _clock(sleep.get("sleepStartTimestampLocal")),
+        "wakeTime": _clock(sleep.get("sleepEndTimestampLocal")),
+        "deepHours": hours("deepSleepSeconds"),
+        "lightHours": hours("lightSleepSeconds"),
+        "remHours": hours("remSleepSeconds"),
+        "awakeHours": hours("awakeSleepSeconds"),
         "restingHr": _num(summary.get("restingHeartRate")),
         "hrv": _num(hrv.get("lastNightAvg"), digits=0),
         "hrvWeekly": _num(hrv.get("weeklyAvg"), digits=0),
@@ -157,11 +175,37 @@ def fetch(api: Garmin, day: str) -> dict:
     }
 
 
-def write(data: dict) -> None:
+def _write_json(path: Path, data) -> None:
     # Write to a temp file then rename, so the dashboard never reads half a file
-    tmp = OUT.with_suffix(".tmp")
+    tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2) + "\n")
-    os.replace(tmp, OUT)
+    os.replace(tmp, path)
+
+
+def write(data: dict) -> None:
+    _write_json(OUT, data)
+
+
+def read_history() -> dict:
+    try:
+        return json.loads(HISTORY.read_text()).get("days", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def save_history(days: dict) -> None:
+    _write_json(HISTORY, {"days": dict(sorted(days.items()))})
+
+
+def _is_final(record: dict) -> bool:
+    """A day is complete once it was synced after it ended."""
+    return record.get("syncedAt", "")[:10] > record.get("date", "")
+
+
+def days_to_fill(history: dict, today: dt.date) -> list:
+    """Past days missing from the history or synced before they ended, newest first."""
+    past = [(today - dt.timedelta(days=i)).isoformat() for i in range(1, HISTORY_DAYS + 1)]
+    return [d for d in past if d not in history or not _is_final(history[d])][:BACKFILL_PER_SYNC]
 
 
 def describe(d: dict) -> str:
@@ -178,10 +222,21 @@ def describe(d: dict) -> str:
 
 
 def sync_once(api: Garmin) -> None:
-    day = dt.date.today().isoformat()
-    data = fetch(api, day)
+    today = dt.date.today()
+    data = fetch(api, today.isoformat())
     write(data)
-    print(f"{dt.datetime.now():%H:%M} synced: {describe(data)}")
+
+    # Keep every day in the history, and fill in recent days it's missing
+    history = read_history()
+    history[data["date"]] = data
+    filled = 0
+    for day in days_to_fill(history, today):
+        history[day] = fetch(api, day)
+        filled += 1
+    save_history(history)
+
+    extra = f" (+{filled} earlier days)" if filled else ""
+    print(f"{dt.datetime.now():%H:%M} synced: {describe(data)}{extra}")
 
 
 # ── Main ──────────────────────────────────────────────────────────────

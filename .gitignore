@@ -17,3 +17,5 @@ garmin/.venv/
 garmin/garmin.json
 garmin/garmin.tmp
 __pycache__/
+garmin/history.json
+garmin/history.tmp

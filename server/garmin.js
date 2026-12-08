@@ -23,6 +23,7 @@ const homeLabel = (name) => (PLATFORM === 'windows' ? `%USERPROFILE%\\${name}` :
 const ROOT = path.join(__dirname, '..');
 const GARMIN_DIR = path.join(ROOT, 'garmin');
 const GARMIN_FILE = path.join(GARMIN_DIR, 'garmin.json');
+const HISTORY_FILE = path.join(GARMIN_DIR, 'history.json');
 const VENV = path.join(GARMIN_DIR, '.venv');
 const SCRIPT = path.join(GARMIN_DIR, 'sync.py');
 const REQUIREMENTS = path.join(GARMIN_DIR, 'requirements.txt');
@@ -144,7 +145,7 @@ function runScript(args, input, timeoutMs = 90 * 1000) {
 
 module.exports = {
   PLATFORM, PLATFORM_NAME, homeLabel,
-  ROOT, GARMIN_FILE, PYTHON, SCRIPT, TOKEN_FILE, TOKEN_LABEL,
+  ROOT, GARMIN_FILE, HISTORY_FILE, PYTHON, SCRIPT, TOKEN_FILE, TOKEN_LABEL,
   isInstalled, isConnected, isInstalling: () => Boolean(installing),
   findPython, install, runScript,
 };

@@ -3,6 +3,7 @@
 //
 //   GET  /garmin.json      the file written by the Garmin sync (garmin/garmin.json).
 //                          It lives outside public/ so a sync doesn't reload the page.
+//   GET  /garmin/history   every day synced so far (garmin/history.json), oldest first
 //   GET  /garmin/status    is Garmin support installed / logged in, and as whom
 //   POST /garmin/setup     install Garmin support (Python venv + library)
 //   POST /garmin/login     { email, password } → ok | needs_mfa (+ loginId) | error
@@ -162,6 +163,15 @@ module.exports = function (app) {
     });
   });
 
+  app.get('/garmin/history', (req, res) => {
+    if (!guard(req, res)) return;
+    fs.readFile(garmin.HISTORY_FILE, 'utf8', (err, text) => {
+      let days = {};
+      try { days = err ? {} : JSON.parse(text).days || {}; } catch { /* unreadable: treat as empty */ }
+      res.set('Cache-Control', 'no-store').json({ days: Object.values(days).sort((a, b) => a.date.localeCompare(b.date)) });
+    });
+  });
+
   app.get('/garmin/status', (req, res) => {
     if (!guard(req, res)) return;
     let account = null;
@@ -231,6 +241,7 @@ module.exports = function (app) {
 
   app.post('/garmin/logout', (req, res) => {
     if (!guard(req, res)) return;
+    // Disconnect forgets the login and today's data; your history stays
     for (const file of [TOKEN_FILE, GARMIN_FILE]) {
       try { fs.unlinkSync(file); } catch { /* already gone */ }
     }
