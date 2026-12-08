@@ -28,7 +28,8 @@ function Install({ onDone }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-muted">
-        First, the dashboard needs to install a small Garmin helper on this Mac. This only happens once.
+        First, the dashboard needs to install a small Garmin helper on this computer. This only happens once,
+        and needs Python 3.12 or newer.
       </p>
       <ErrorText>{error}</ErrorText>
       <button type="button" onClick={install} disabled={busy} className={PRIMARY}>
@@ -91,8 +92,9 @@ function Login({ onNeedsCode, onConnected }) {
         {busy ? 'Connecting…' : 'Connect'}
       </button>
       <p className="text-xs text-ink-faint">
-        Your password goes only to Garmin, from this Mac, and is never saved. The dashboard keeps a
-        login token on this Mac (in ~/.garminconnect) so you don't have to log in again.
+        Your password goes only to Garmin, from this computer, and is never saved. The dashboard keeps a
+        login token on this computer{garmin.connection.tokenLocation ? ` (in ${garmin.connection.tokenLocation})` : ''} so
+        you don't have to log in again.
       </p>
     </form>
   );
@@ -159,7 +161,7 @@ function Connected({ name }) {
   const account = name || garmin.connection.account;
 
   const disconnect = async () => {
-    if (!window.confirm('Disconnect Garmin? The dashboard will forget its Garmin login and synced data on this Mac.')) return;
+    if (!window.confirm('Disconnect Garmin? The dashboard will forget its Garmin login and synced data on this computer.')) return;
     setBusy(true);
     try { await garmin.disconnect(); } finally { setBusy(false); }
   };

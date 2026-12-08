@@ -16,7 +16,7 @@ async function request(url, body) {
   return data;
 }
 
-const EMPTY_STATUS = { loaded: false, apple: null, links: [] };
+const EMPTY_STATUS = { loaded: false, apple: null, links: [], savedIn: null };
 
 const CalendarContext = createContext(null);
 
@@ -32,7 +32,7 @@ export function CalendarProvider({ children }) {
   const loadStatus = useCallback(async () => {
     try {
       const s = await request('/calendar/status');
-      setStatus({ loaded: true, apple: s.apple, links: s.links });
+      setStatus({ loaded: true, apple: s.apple, links: s.links, savedIn: s.savedIn });
     } catch {
       setStatus({ ...EMPTY_STATUS, loaded: true });
     }
@@ -65,7 +65,7 @@ export function CalendarProvider({ children }) {
   // Every change returns the new status; events are then re-fetched fresh
   const apply = useCallback(async (promise) => {
     const s = await promise;
-    setStatus({ loaded: true, apple: s.apple, links: s.links });
+    setStatus({ loaded: true, apple: s.apple, links: s.links, savedIn: s.savedIn });
     return s;
   }, []);
 

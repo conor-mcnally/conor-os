@@ -35,7 +35,14 @@ async function readStatus() {
   try {
     const res = await fetch('/garmin/status', { cache: 'no-store' });
     const s = res.ok ? await res.json() : null;
-    return { loaded: true, installed: Boolean(s?.installed), connected: Boolean(s?.connected), account: s?.account ?? null };
+    return {
+      loaded: true,
+      installed: Boolean(s?.installed),
+      connected: Boolean(s?.connected),
+      account: s?.account ?? null,
+      platform: s?.platform ?? null,            // 'mac' | 'windows' | 'linux'
+      tokenLocation: s?.tokenLocation ?? null,  // where the login token is kept
+    };
   } catch {
     return { loaded: true, installed: false, connected: false, account: null };
   }
@@ -45,7 +52,7 @@ const GarminContext = createContext(null);
 
 export function GarminProvider({ children }) {
   const [file, setFile] = useState({ loaded: false, data: null });
-  const [connection, setConnection] = useState({ loaded: false, installed: false, connected: false, account: null });
+  const [connection, setConnection] = useState({ loaded: false, installed: false, connected: false, account: null, platform: null, tokenLocation: null });
   const [run, setRun] = useState({ syncing: false, error: null });
   const [dialogOpen, setDialogOpen] = useState(false);
   const now = useNow(60 * 1000);
@@ -134,7 +141,7 @@ export function GarminProvider({ children }) {
 //   data        today's numbers, or null
 //   syncedAt    when the last sync ran
 //   syncing     a sync is in progress;  error: why the last sync failed, or null
-//   connection  { loaded, installed, connected, account }
+//   connection  { loaded, installed, connected, account, platform, tokenLocation }
 //   dialogOpen, openDialog(), closeDialog()
 //   sync(), install(), login(email, password), verify(loginId, code), connected(), disconnect()
 export function useGarmin() {

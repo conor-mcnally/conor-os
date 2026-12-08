@@ -8,8 +8,9 @@ this for you (Connect Garmin, Sync now); from a terminal:
     npm run garmin:login   log in (asks for email, password, MFA code)
     npm run garmin         sync once
 
-Login saves a token in ~/.garminconnect (readable only by you). Your
-password is never saved. Uses the unofficial `garminconnect` library,
+Login saves a token in .garminconnect in your home folder (readable only by
+you). Your password is never saved. Runs on macOS, Windows and Linux; the
+npm scripts and the dashboard pick the right Python (3.12+) for you. Uses the unofficial `garminconnect` library,
 since Garmin has no official API for personal accounts.
 """
 

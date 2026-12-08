@@ -146,14 +146,16 @@ Nourishment stays manual, because Garmin only tracks calories burned, not eaten.
 
 The dashboard only sees what your watch has uploaded to Garmin through the Garmin Connect app on your phone. If the watch hasn't synced, you can type the **sleep score** on the Slumber card yourself.
 
-**Connecting** (needs Python 3 on the Mac):
+**Connecting** (needs Python 3.12 or newer; works on macOS, Windows and Linux):
 1. With `npm start` running, click **Connect Garmin** in the Health panel, or **Garmin** in the footer.
 2. The first time, click **Install Garmin support**. It sets up `garmin/.venv` with the `garminconnect` library, which takes a few seconds.
 3. Enter your Garmin email and password, plus the verification code if Garmin sends one.
 
-Your password goes only to Garmin, through a script on this Mac, and is never saved. A login token is kept in `~/.garminconnect`, readable only by you. The same dialog shows who you're connected as, and has **Sync now** and **Disconnect**.
+Your password goes only to Garmin, through a script on this computer, and is never saved. A login token is kept in `.garminconnect` in your home folder (`~/.garminconnect`, or `%USERPROFILE%\.garminconnect` on Windows), readable only by you. The same dialog shows who you're connected as, and has **Sync now** and **Disconnect**.
 
 From a terminal instead: `npm run garmin:setup`, then `npm run garmin:login`.
+
+The dashboard and these scripts detect macOS, Windows or Linux, and find a suitable Python themselves (`py` on Windows; `python3.12`, `python3` and so on elsewhere). If Python is missing or too old, they say what to install. macOS's built-in `python3` is too old, so get one from python.org or Homebrew.
 
 - **Sync from the terminal:** `npm run garmin` does one sync.
 - **Where the data goes:** `garmin/garmin.json`, which git ignores.

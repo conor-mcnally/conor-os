@@ -48,10 +48,14 @@ function writeConfig(config) {
 
 const idFor = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 12);
 
+// Where details are saved, written the way people on this system expect
+const SAVED_IN = process.platform === 'win32' ? '%USERPROFILE%\\.conor-os' : '~/.conor-os';
+
 // What the browser is allowed to see: names, colours and choices, no secrets
 function status() {
   const { apple, links } = readConfig();
   return {
+    savedIn: SAVED_IN,
     apple: apple && {
       email: apple.email,
       calendars: apple.calendars.map(({ id, name, color, selected }) => ({ id, name, color, selected })),

@@ -12,9 +12,9 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "garmin:setup": "python3 -m venv garmin/.venv && garmin/.venv/bin/pip install -r garmin/requirements.txt",
-    "garmin:login": "garmin/.venv/bin/python garmin/sync.py login",
-    "garmin": "garmin/.venv/bin/python garmin/sync.py"
+    "garmin:setup": "node scripts/garmin.js setup",
+    "garmin:login": "node scripts/garmin.js login",
+    "garmin": "node scripts/garmin.js sync"
   },
   "browserslist": {
     "production": [

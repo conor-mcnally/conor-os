@@ -200,8 +200,8 @@ export default function CalendarDialog() {
           <LinksSection />
         </section>
         <p className="border-t border-line pt-3 text-xs text-ink-faint">
-          Calendar details are saved on this computer only (in ~/.conor-os), never in the project folder, and are
-          only used to read your events.
+          Calendar details are saved on this computer only{cal.status.savedIn ? ` (in ${cal.status.savedIn})` : ''},
+          never in the project folder, and are only used to read your events.
         </p>
       </div>
     </Modal>
