@@ -1,6 +1,6 @@
 // The whole dashboard in a simulated browser
 import { createRoot } from 'react-dom/client';
-import { act } from 'react-dom/test-utils';
+import { act, Simulate } from 'react-dom/test-utils';
 import App from '../App';
 import { StoreProvider } from '../store';
 import { GarminProvider } from '../garmin';
@@ -57,4 +57,24 @@ test('Skyrim theme renames things', () => {
   act(() => [...container.querySelectorAll('[role="dialog"] > div > button')].find(b => b.lastElementChild.textContent.startsWith('Skyrim')).click());
   expect(document.documentElement.dataset.theme).toBe('skyrim');
   expect(titles()).toContain('Active Quests');
+});
+
+test('mood: add the module, pick a mood, add a note, change it', () => {
+  act(() => button(container.querySelector('header'), 'Customise').click());
+  act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
+  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day']);
+  act(() => container.querySelector('[role="menuitem"]').click());
+  act(() => button(container.querySelector('header'), 'Done').click());
+
+  const mood = () => panel('Mood');
+  expect(mood().textContent).toContain('No moods this week');
+  act(() => mood().querySelector('[role="radio"][title="Good"]').click());
+  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 4, note: '' }]);
+  const note = mood().querySelector('input[aria-label="Mood note"]');
+  act(() => note.focus());
+  act(() => { Simulate.change(note, { target: { value: '  slept well ' } }); });
+  act(() => note.blur());
+  act(() => mood().querySelector('[role="radio"][title="Great"]').click());
+  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 5, note: 'slept well' }]);
+  expect(mood().textContent).toContain('Week: 😄 5.0');
 });

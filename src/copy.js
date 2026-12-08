@@ -27,6 +27,7 @@ export const PLAIN = {
   schedule:    'Schedule',
   weather:     'Weather',
   countdowns:  'Countdowns',
+  mood:        'Mood',
   newCountdown:'New countdown',
 
   tasks:       'Tasks',

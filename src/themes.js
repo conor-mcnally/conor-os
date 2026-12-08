@@ -26,6 +26,7 @@ export const THEMES = [
       schedule:    "Today's Campaign",
       weather:     'Signs in the Sky',
       countdowns:  'Prophecies',
+      mood:        'Spirit',
       newCountdown:'New prophecy',
 
       tasks:       'Active Quests',
@@ -68,6 +69,7 @@ export const THEMES = [
       schedule:    'cron',
       weather:     'weather --now',
       countdowns:  'countdown',
+      mood:        'mood.log',
       newCountdown:'new_countdown',
 
       tasks:       'todo.txt',
@@ -108,6 +110,7 @@ export const THEMES = [
       schedule:    'Mission Timeline',
       weather:     'Planetary Conditions',
       countdowns:  'Mission Countdowns',
+      mood:        'Crew Morale',
       newCountdown:'New countdown',
 
       tasks:       'Active Missions',

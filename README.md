@@ -41,6 +41,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
 - **Weather**: pick your town (or use your location) the first time; it shows now, the next 12 hours and 3 days, from [Open-Meteo](https://open-meteo.com) (free, no account; only the place is sent). Edit changes the place.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
+- **Mood** (optional module, add it with Customise): tap a face for how you feel today, with an optional note; shows the last 7 days and the week's average.
 - **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
 - **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark, Skyrim, Paper, Terminal and Starship. Skyrim, Terminal and Starship also rename the app's labels (e.g. Active Quests, `todo.txt`, Active Missions). Your own entries are never renamed.
 - **Footer**:
@@ -94,6 +95,7 @@ src/
     WeatherPanel.jsx       ← forecast (Open-Meteo)
     CountdownsPanel.jsx    ← days until your dates
     HabitsPanel.jsx        ← weekly habit tracker
+    MoodPanel.jsx          ← daily mood (optional module)
     VitalsPanel.jsx        ← steps, sleep, water, calories, Garmin stats
     SchedulePanel.jsx      ← calendar: day / week grid, routine editor
     QuestsPanel.jsx        ← tasks + quick add

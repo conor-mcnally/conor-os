@@ -33,6 +33,7 @@ export function defaultState(now = new Date()) {
     motto:      seed.MOTTO,
     theme:      'light',
     countdowns: seed.COUNTDOWNS,
+    moods:      [],                       // { date, score 1–5, note }, one per day
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)
     archive:    EMPTY_ARCHIVE,           // past days, weeks and months
