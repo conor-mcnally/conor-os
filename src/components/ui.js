@@ -270,6 +270,59 @@ export function RemoveButton({ label, onClick }) {
   );
 }
 
+// ── Dialogs ────────────────────────────────────────────────
+
+// Styles for forms inside dialogs
+export const FORM_FIELD =
+  'w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink outline-none ' +
+  'placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/20';
+export const PRIMARY_BUTTON =
+  'rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50';
+export const SECONDARY_BUTTON =
+  'rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50';
+
+export function ErrorText({ children }) {
+  return children ? <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{children}</p> : null;
+}
+
+// Centred dialog over a dimmed page. Closes on ×, Escape or a click outside.
+export function Modal({ open, onClose, title, id, className = 'max-w-sm', children }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+        className={`max-h-[90vh] w-full overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-xl ${className}`}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2 id={`${id}-title`} className="font-display text-base font-semibold text-ink">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex size-7 items-center justify-center rounded-md text-lg text-ink-faint hover:bg-subtle hover:text-ink"
+          >
+            ×
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // "Log today" pill: outlined until pressed, then green with a ✓.
 // Used by Habits and Learning so both feel the same.
 export function LogButton({ done, onClick, label, doneLabel, title }) {

@@ -1,20 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { ago, useGarmin } from '../garmin';
+import {
+  ErrorText, FORM_FIELD as FIELD, Modal, PRIMARY_BUTTON as PRIMARY, SECONDARY_BUTTON as SECONDARY,
+} from './ui';
 
 // Connect Garmin: install support (first time only) → log in → MFA code if
 // Garmin asks → connected (sync now / disconnect).
-
-const FIELD =
-  'w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink outline-none ' +
-  'placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/20';
-const PRIMARY =
-  'rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50';
-const SECONDARY =
-  'rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50';
-
-function ErrorText({ children }) {
-  return children ? <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{children}</p> : null;
-}
 
 function Install({ onDone }) {
   const garmin = useGarmin();
@@ -216,13 +207,6 @@ export default function GarminDialog() {
     if (dialogOpen) { setStep(null); setLoginId(null); setName(null); }
   }, [dialogOpen]);
 
-  useEffect(() => {
-    if (!dialogOpen) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') closeDialog(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [dialogOpen, closeDialog]);
-
   if (!dialogOpen) return null;
 
   const current = step
@@ -235,40 +219,16 @@ export default function GarminDialog() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
-      onMouseDown={e => { if (e.target === e.currentTarget) closeDialog(); }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="garmin-dialog-title"
-        className="w-full max-w-sm rounded-xl border border-line bg-surface p-5 shadow-xl"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="garmin-dialog-title" className="font-display text-base font-semibold text-ink">
-            {current === 'connected' ? 'Garmin' : 'Connect Garmin'}
-          </h2>
-          <button
-            type="button"
-            onClick={closeDialog}
-            aria-label="Close"
-            className="flex size-7 items-center justify-center rounded-md text-lg text-ink-faint hover:bg-subtle hover:text-ink"
-          >
-            ×
-          </button>
-        </div>
-
-        {current === 'checking' && <p className="text-sm text-ink-muted">Checking…</p>}
-        {current === 'install' && <Install onDone={() => setStep('login')} />}
-        {current === 'login' && (
-          <Login onNeedsCode={id => { setLoginId(id); setStep('code'); }} onConnected={onConnected} />
-        )}
-        {current === 'code' && (
-          <Code loginId={loginId} onConnected={onConnected} onRestart={() => { setLoginId(null); setStep('login'); }} />
-        )}
-        {current === 'connected' && <Connected name={name} />}
-      </div>
-    </div>
+    <Modal open onClose={closeDialog} id="garmin-dialog" title={current === 'connected' ? 'Garmin' : 'Connect Garmin'}>
+      {current === 'checking' && <p className="text-sm text-ink-muted">Checking…</p>}
+      {current === 'install' && <Install onDone={() => setStep('login')} />}
+      {current === 'login' && (
+        <Login onNeedsCode={id => { setLoginId(id); setStep('code'); }} onConnected={onConnected} />
+      )}
+      {current === 'code' && (
+        <Code loginId={loginId} onConnected={onConnected} onRestart={() => { setLoginId(null); setStep('login'); }} />
+      )}
+      {current === 'connected' && <Connected name={name} />}
+    </Modal>
   );
 }

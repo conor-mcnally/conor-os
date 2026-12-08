@@ -61,11 +61,13 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 ```
 tailwind.config.js         ← maps Tailwind colours/fonts to the theme variables
 garmin/sync.py             ← Garmin → dashboard sync script
+server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
 src/
   data.js                  ← starting data for a fresh dashboard
   store.js                 ← saving/loading, backups, weekly/monthly rollover
   garmin.js                ← reads the Garmin sync file
-  setupProxy.js            ← dev server: serves garmin/garmin.json
+  setupProxy.js            ← dev server routes for Garmin and calendars
+  calendar.js              ← calendar connection + today's events (talks to setupProxy)
   time.js                  ← date & time helpers
   index.css                ← font import + base styles
   themes.css               ← each theme's colours and fonts
@@ -115,6 +117,20 @@ app.whenReady().then(() => {
 Run with `npm run electron`.
 
 ---
+
+## Calendars
+
+The Schedule panel can show today's events from your calendars instead of the hand-typed blocks. With `npm start` running, click **Connect a calendar** in Schedule, or **Calendars** in the footer.
+
+- **Apple iCloud:** sign in with your Apple ID and an **app-specific password**. Make one at [account.apple.com](https://account.apple.com) under Sign-In and Security, then App-Specific Passwords. You can then choose which calendars to show.
+- **Google Calendar, or any iCal link:** paste the calendar's **Secret address in iCal format**. In Google Calendar it's under Settings, then your calendar, then Integrate calendar. Add one link per calendar. Outlook and other iCal links work too.
+
+**What you'll see:**
+- Events are read-only and refresh every 5 minutes, and when you come back to the tab.
+- All-day events show at the top, and "Now" follows each event's real start and end.
+- Repeating events, moved or skipped repeats, and time zones are handled.
+
+Connection details are saved in `~/.conor-os/calendar.json`, readable only by you and outside the project folder, so they're never committed. They're never sent to the browser. The calendar code is plain Node, so it works on Windows as well as macOS.
 
 ## Garmin Sync
 

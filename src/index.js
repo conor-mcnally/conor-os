@@ -4,12 +4,15 @@ import './index.css';
 import App from './App';
 import { StoreProvider } from './store';
 import { GarminProvider } from './garmin';
+import { CalendarProvider } from './calendar';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <StoreProvider>
     <GarminProvider>
-      <App />
+      <CalendarProvider>
+        <App />
+      </CalendarProvider>
     </GarminProvider>
   </StoreProvider>
 );

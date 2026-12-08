@@ -9,6 +9,15 @@
 //   POST /garmin/logout    forget the saved Garmin login
 //   POST /garmin/sync      run garmin/sync.py once and wait for it
 //
+//   GET  /calendar/status              connected calendars (names and colours only)
+//   GET  /calendar/events?day=…        events for a day, from every chosen calendar
+//   POST /calendar/apple               { email, password } connect iCloud
+//   POST /calendar/apple/disconnect
+//   POST /calendar/links               { url } add a Google / iCal link
+//   POST /calendar/links/remove        { id }
+//   POST /calendar/select              { id, selected } show / hide a calendar
+//   (logic in server/calendar.js)
+//
 // Everything only answers requests from this computer: the dev server is
 // reachable from other devices on the network, and this is personal data.
 // Passwords and codes are passed to the Python script on stdin and are never
@@ -18,6 +27,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile, spawn } = require('child_process');
+const calendar = require('../server/calendar');
 
 const ROOT = path.join(__dirname, '..');
 const GARMIN_DIR = path.join(ROOT, 'garmin');
@@ -39,7 +49,7 @@ const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 // can't send to this server from your browser.
 function guard(req, res) {
   if (!LOCAL.has(req.socket.remoteAddress)) {
-    res.status(403).json({ error: 'Garmin data is only available on this computer' });
+    res.status(403).json({ error: 'This is only available on this computer' });
     return false;
   }
   if (req.method === 'POST' && req.get('X-Requested-With') !== 'conor-os') {
@@ -141,7 +151,57 @@ function install() {
 
 // ── Routes ─────────────────────────────────────────────────
 
+// Run a calendar action and reply with its result, or its error message
+async function reply(res, fn) {
+  try {
+    res.set('Cache-Control', 'no-store').json(await fn());
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+}
+
 module.exports = function (app) {
+  // ── Calendars ─────────────────────────────────────────────
+  app.get('/calendar/status', (req, res) => {
+    if (guard(req, res)) reply(res, () => calendar.status());
+  });
+
+  app.get('/calendar/events', (req, res) => {
+    if (!guard(req, res)) return;
+    const day = String(req.query.day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ error: 'Bad day' });
+    reply(res, () => calendar.eventsFor(day, { fresh: req.query.fresh === '1' }));
+  });
+
+  app.post('/calendar/apple', async (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      return calendar.connectApple(body.email, body.password);
+    });
+  });
+
+  app.post('/calendar/apple/disconnect', (req, res) => {
+    if (guard(req, res)) reply(res, () => calendar.disconnectApple());
+  });
+
+  app.post('/calendar/links', (req, res) => {
+    if (guard(req, res)) reply(res, async () => calendar.addLink((await readJsonBody(req)).url));
+  });
+
+  app.post('/calendar/links/remove', (req, res) => {
+    if (guard(req, res)) reply(res, async () => calendar.removeLink((await readJsonBody(req)).id));
+  });
+
+  app.post('/calendar/select', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      return calendar.setSelected(String(body.id), body.selected);
+    });
+  });
+
+  // ── Garmin ────────────────────────────────────────────────
   app.get('/garmin.json', (req, res) => {
     if (!guard(req, res)) return;
     fs.readFile(GARMIN_FILE, (err, contents) => {
