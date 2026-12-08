@@ -4,6 +4,32 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 
 ---
 
+## Install
+
+1. Go to **[the latest release](https://github.com/conor-mcnally/conor-os/releases/latest)**.
+2. Under **Assets**, download the file for your computer:
+   - **Windows:** `Conor-OS.Setup.<version>.exe`
+   - **Mac:** click the Apple menu  → **About This Mac** to see which chip you have.
+     - **Chip: Apple M1, M2, M3…** → `Conor-OS-<version>-arm64.dmg`
+     - **Processor: Intel** → `Conor-OS-<version>.dmg`
+
+**On a Mac**
+1. Open the downloaded file and drag **Conor-OS** into **Applications**.
+2. Open Conor-OS from Applications. macOS will say it can't check the app is safe. That's expected: it's a small personal app, not from the App Store. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Conor-OS message. Enter your password if asked.
+4. Open the app again and click **Open**. You only do this once.
+
+**On Windows**
+1. Double-click the downloaded file.
+2. If a blue box says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
+3. It installs and opens by itself.
+
+**Updates:** when there's a new version, the app shows **Update available**. Download it from the same page and install it the same way. Your data is kept.
+
+Everything below is for running it from the code.
+
+---
+
 ## Getting Started
 
 ### 1. Install dependencies
@@ -27,12 +53,13 @@ Built with [Vite](https://vite.dev). The dev server only listens on this compute
 
 ## Using Your Dashboard
 
-Everything is edited on the dashboard itself and saved in your browser automatically.
+Everything is edited on the dashboard itself and saved automatically (see **Where your data lives** below).
 
 - **Daily actions** work straight away:
   - tick tasks
   - tap **Log today** on a habit (or click a past day's dot if you forgot); habits show a streak too
   - habits get an emoji picked from their name (e.g. Morning run → 🏃); choose your own in Edit, or leave it empty for the automatic one
+  - **Duolingo and Chess.com streaks:** in Habits → Edit, enter your usernames under "Streaks from other apps". Each shows its streak, this week's days and whether today's done. Duolingo's is its own streak; Chess.com has no public streak, so it counts the days in a row you finished a game. Only your username is sent, to read your public profile
   - type a new task and press Enter
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
@@ -81,6 +108,7 @@ server/state.js            ← your data file
 server/backups.js          ← automatic backups
 garmin/sync.py             ← Garmin → dashboard sync script
 server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
+server/streaks.js          ← reads Duolingo and Chess.com public profiles
 src/
   data.js                  ← starting data for a fresh dashboard
   store.jsx                ← saving/loading, backups, weekly/monthly rollover
@@ -101,6 +129,7 @@ src/
   review.js                ← weekly review maths and insights
   weather.js               ← Open-Meteo forecast, shared and cached
   habits.js                ← which days each habit was done
+  streaks.js               ← Duolingo / Chess.com streaks for the Habits panel
   components/
     Dashboard.jsx          ← the module columns and Customise mode
     Glance.jsx             ← Today at a glance strip

@@ -4,6 +4,7 @@ import { defaultState, downloadBackup, parseBackup, useSection, useStore } from 
 import { useCalendar } from '../calendar';
 import { useGarmin } from '../garmin';
 import { InlineEdit } from './ui';
+import { version } from '../../package.json'; // shown in the footer; set when releasing
 
 const LINK = 'rounded-md px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink';
 
@@ -57,7 +58,7 @@ export default function Footer() {
         <button type="button" className={`${LINK} hover:text-danger`} onClick={reset}>Reset</button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importBackup} className="hidden" />
 
-        <span className="ml-3 text-xs text-ink-faint">Conor/OS v0.1</span>
+        <span className="ml-3 text-xs text-ink-faint">Conor/OS v{version}</span>
       </div>
       <BackupDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />
     </footer>
