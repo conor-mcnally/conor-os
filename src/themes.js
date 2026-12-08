@@ -14,6 +14,8 @@ export const THEMES = [
       titleBeforeName: () => 'Chronicle of ',
 
       habits:      'Daily Rites',
+      habitLog:    'Perform rite',
+      habitLogged: 'Rite performed',
       addHabit:    'Add rite',
       newHabit:    'New rite',
 
@@ -55,6 +57,8 @@ export const THEMES = [
       titleBeforeName: () => '> hello, ',
 
       habits:      'habits.log',
+      habitLog:    'log',
+      habitLogged: 'logged',
       addHabit:    'add habit',
       newHabit:    'new_habit',
 
@@ -98,6 +102,8 @@ export const THEMES = [
       titleBeforeName: () => 'Captain ',
 
       habits:      'Daily Protocols',
+      habitLog:    'Confirm',
+      habitLogged: 'Confirmed',
       addHabit:    'Add protocol',
       newHabit:    'New protocol',
 

@@ -270,6 +270,26 @@ export function RemoveButton({ label, onClick }) {
   );
 }
 
+// "Log today" pill: outlined until pressed, then green with a ✓.
+// Used by Habits and Learning so both feel the same.
+export function LogButton({ done, onClick, label, doneLabel, title }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={done}
+      title={title ?? (done ? 'Logged for today (click to undo)' : 'Log today')}
+      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+        done
+          ? 'bg-success text-on-accent'
+          : 'border border-line-strong text-ink-muted hover:border-accent hover:text-accent'
+      }`}
+    >
+      {done ? `✓ ${doneLabel}` : label}
+    </button>
+  );
+}
+
 export function AddButton({ children, onClick }) {
   return (
     <button

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { dateKey, streakFrom, useNow } from '../time';
-import { AddButton, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
+import { AddButton, LogButton, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
 
 // Each topic has a streak (from "Log today") and an optional target:
 //   days  — logged days count towards it, e.g. 12 of 30 days
@@ -133,19 +133,13 @@ function StudyView({ study, today, onChange }) {
         )}
       </div>
 
-      <button
-        type="button"
+      <LogButton
+        done={doneToday}
         onClick={toggleToday}
-        aria-pressed={doneToday}
+        label={copy.logToday}
+        doneLabel={copy.loggedToday}
         title={doneToday ? 'Logged for today (click to undo)' : 'Log that you studied today'}
-        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-          doneToday
-            ? 'bg-success text-on-accent'
-            : 'border border-line-strong text-ink-muted hover:border-accent hover:text-accent'
-        }`}
-      >
-        {doneToday ? `✓ ${copy.loggedToday}` : copy.logToday}
-      </button>
+      />
     </div>
   );
 }

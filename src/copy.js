@@ -13,6 +13,8 @@ export const PLAIN = {
   titleBeforeName: (hour) => `${greeting(hour)}, `,
 
   habits:      'Habits',
+  habitLog:    'Log today',
+  habitLogged: 'Done today',
   addHabit:    'Add habit',
   newHabit:    'New habit',
 

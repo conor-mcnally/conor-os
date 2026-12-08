@@ -17,6 +17,12 @@ export const weekKey = d =>
 export const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 export const isMonthKey = s => typeof s === 'string' && /^\d{4}-\d{2}$/.test(s);
 
+// "2026-12-07" plus n days → "2026-12-09"
+export function addDays(key, n) {
+  const [y, m, d] = key.split('-').map(Number);
+  return dateKey(new Date(y, m - 1, d + n));
+}
+
 // The `n` days before `date`, newest first: yesterday, the day before, …
 export function daysBefore(date, n) {
   return Array.from({ length: n }, (_, i) =>

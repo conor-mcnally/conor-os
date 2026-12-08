@@ -28,7 +28,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 
 - **Daily actions** work straight away:
   - tick tasks
-  - click habit pips
+  - tap **Log today** on a habit (or click a past day's dot if you forgot); habits show a streak too
   - type a new task and press Enter
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
@@ -45,7 +45,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 
 **Follows the calendar automatically:**
 - **Schedule:** the block marked "Now" follows the clock.
-- **Habits:** pips run Monday to Sunday for the current week, with today highlighted. They clear every Monday.
+- **Habits:** the day dots run Monday to Sunday for the current week, with today ringed. They clear every Monday; streaks carry on across weeks.
 - **Money:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
 - **Health:** logged values reset to 0 at midnight, and targets are kept.
 - **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.

@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList, useSection } from '../store';
-import { dayIndex, useNow } from '../time';
-import { AddButton, Panel, RemoveButton, TextField } from './ui';
+import { addDays, dayIndex, streakFrom, useNow } from '../time';
+import { AddButton, LogButton, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-function Pip({ on, label, isToday, isFuture, onClick }) {
-  // Days still to come can't be ticked yet (but a stray tick can be cleared)
-  const locked = isFuture && !on;
+// One day of this week. Green when done, ringed for today, faded for days
+// still to come. Past days can be clicked to fill in a day you forgot.
+function DayDot({ day, on, isToday, isFuture, habit, onClick }) {
+  const locked = isFuture && !on; // can't tick a day that hasn't happened (a stray tick can be cleared)
+  const label = `${habit}, ${day}`;
   return (
     <button
       type="button"
@@ -16,12 +18,30 @@ function Pip({ on, label, isToday, isFuture, onClick }) {
       disabled={locked}
       aria-label={label}
       aria-pressed={on}
-      title={locked ? `${label} (not yet)` : label}
-      className={`size-4 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        on ? 'border-accent bg-accent' : 'border-line-strong bg-surface enabled:hover:border-accent'
-      } ${isToday ? 'ring-2 ring-accent/30 ring-offset-1' : ''}`}
-    />
+      title={locked ? `${day} (not yet)` : on ? `${label}: done (click to undo)` : label}
+      className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors disabled:cursor-not-allowed ${
+        on
+          ? 'bg-success text-on-accent'
+          : locked
+            ? 'bg-subtle text-ink-faint opacity-50'
+            : 'bg-subtle text-ink-muted hover:bg-line hover:text-ink'
+      } ${isToday ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`}
+    >
+      {day[0]}
+    </button>
   );
+}
+
+// Every day a habit was done: this week's pips plus past weeks in the archive
+function doneDays(habit, week, archive) {
+  const days = [];
+  const add = (weekStart, pips) => pips.forEach((on, i) => { if (on) days.push(addDays(weekStart, i)); });
+  add(week, habit.pips);
+  for (const past of archive.habits) {
+    const old = past.habits.find(h => h.id === habit.id);
+    if (old) add(past.week, old.pips);
+  }
+  return days;
 }
 
 // "2026-12-07" → "7 Dec"
@@ -33,9 +53,11 @@ function shortDate(key) {
 export default function HabitsPanel() {
   const [habits, { add, update, remove }] = useList('habits');
   const [week] = useSection('habitsWeek');
+  const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const copy = useCopy();
-  const today = dayIndex(useNow(60000));
+  const now = useNow(60000);
+  const today = dayIndex(now);
 
   const togglePip = (id, day) =>
     update(id, h => ({ pips: h.pips.map((on, i) => (i === day ? !on : on)) }));
@@ -48,49 +70,56 @@ export default function HabitsPanel() {
       editing={editing}
       onToggleEdit={() => setEditing(e => !e)}
     >
-      {!editing && habits.length > 0 && (
-        <div className="mb-1.5 flex justify-end gap-1" aria-hidden>
-          {DAYS.map((day, i) => (
-            <span
-              key={day}
-              className={`w-4 text-center text-xs ${i === today ? 'font-bold text-accent' : 'font-medium text-ink-faint'}`}
-            >
-              {day[0]}
-            </span>
-          ))}
-        </div>
-      )}
+      <div className={editing ? 'space-y-2' : 'divide-y divide-line'}>
+        {habits.map(habit => {
+          if (editing) {
+            return (
+              <div key={habit.id} className="flex items-center gap-1.5">
+                <TextField
+                  value={habit.label}
+                  onChange={label => update(habit.id, { label })}
+                  aria-label="Habit name"
+                  className="flex-1"
+                />
+                <RemoveButton label={habit.label} onClick={() => remove(habit.id)} />
+              </div>
+            );
+          }
 
-      <div className="space-y-2">
-        {habits.map(habit =>
-          editing ? (
-            <div key={habit.id} className="flex items-center gap-1.5">
-              <TextField
-                value={habit.label}
-                onChange={label => update(habit.id, { label })}
-                aria-label="Habit name"
-                className="flex-1"
-              />
-              <RemoveButton label={habit.label} onClick={() => remove(habit.id)} />
-            </div>
-          ) : (
-            <div key={habit.id} className="flex items-center justify-between gap-2">
-              <span className="text-sm text-ink">{habit.label}</span>
-              <div className="flex gap-1">
+          const streak = streakFrom(doneDays(habit, week, archive), now);
+          return (
+            <div key={habit.id} className="py-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-sm text-ink">{habit.label}</div>
+                  <div className={`text-xs ${streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
+                    {streak > 0 ? copy.streak(streak) : copy.noStreak}
+                  </div>
+                </div>
+                <LogButton
+                  done={habit.pips[today]}
+                  onClick={() => togglePip(habit.id, today)}
+                  label={copy.habitLog}
+                  doneLabel={copy.habitLogged}
+                  title={habit.pips[today] ? 'Done today (click to undo)' : `Mark ${habit.label} as done today`}
+                />
+              </div>
+              <div className="mt-1.5 flex gap-1">
                 {habit.pips.map((on, day) => (
-                  <Pip
-                    key={day}
+                  <DayDot
+                    key={DAYS[day]}
+                    day={DAYS[day]}
                     on={on}
-                    label={`${habit.label}, ${DAYS[day]}`}
                     isToday={day === today}
                     isFuture={day > today}
+                    habit={habit.label}
                     onClick={() => togglePip(habit.id, day)}
                   />
                 ))}
               </div>
             </div>
-          )
-        )}
+          );
+        })}
       </div>
 
       {editing && (
