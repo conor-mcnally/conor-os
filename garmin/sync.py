@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Garmin Connect → Conor/OS sync.
+"""Garmin Connect → LifeOS sync.
 
 Fetches today's health numbers from Garmin Connect and writes them to
 garmin/garmin.json, which the dashboard reads. Usually the dashboard runs
@@ -30,8 +30,8 @@ from garminconnect import (
 )
 
 TOKENS = os.path.expanduser(os.getenv("GARMINTOKENS", "~/.garminconnect"))
-# Data goes in the shared data folder (~/.conor-os/garmin), next to the dashboard's own
-DATA = Path(os.path.expanduser(os.getenv("CONOR_OS_DIR", "~/.conor-os"))) / "garmin"
+# Data goes in the shared data folder (~/.lifeos/garmin), next to the dashboard's own
+DATA = Path(os.path.expanduser(os.getenv("LIFEOS_DIR", "~/.lifeos"))) / "garmin"
 OUT = DATA / "garmin.json"           # today
 HISTORY = DATA / "history.json"      # every day synced, for the weekly review
 HISTORY_DAYS = 28        # fill in days Garmin already has, this far back…

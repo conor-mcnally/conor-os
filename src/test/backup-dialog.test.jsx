@@ -15,9 +15,9 @@ const button = (scope, text) => [...scope.querySelectorAll('button')].find(b => 
 
 beforeEach(async () => {
   server = {
-    status: { folder: '/Users/me/Documents/Conor-OS Backups', folderLabel: '~/Documents/Conor-OS Backups', defaultFolder: '~/Documents/Conor-OS Backups',
-      frequency: 'daily', keep: 14, latest: null, backups: [{ name: 'conor-os-backup-2026-12-01.json', date: '2026-12-01', size: 52000 }],
-      error: null, dataFile: '~/.conor-os/data.json' },
+    status: { folder: '/Users/me/Documents/LifeOS Backups', folderLabel: '~/Documents/LifeOS Backups', defaultFolder: '~/Documents/LifeOS Backups',
+      frequency: 'daily', keep: 14, latest: null, backups: [{ name: 'lifeos-backup-2026-12-01.json', date: '2026-12-01', size: 52000 }],
+      error: null, dataFile: '~/.lifeos/data.json' },
     posts: [],
   };
   vi.stubGlobal('confirm', () => true);
@@ -27,7 +27,7 @@ beforeEach(async () => {
     if (url === '/calendar/status') return ok({ apple: null, links: [] });
     if (url === '/backup/status') return ok(server.status);
     if (url === '/backup/settings') { Object.assign(server.status, JSON.parse(opts.body)); return ok(server.status); }
-    if (url === '/backup/now') return ok({ done: true, name: 'conor-os-backup-2026-12-09.json', status: server.status });
+    if (url === '/backup/now') return ok({ done: true, name: 'lifeos-backup-2026-12-09.json', status: server.status });
     if (url.startsWith('/backup/file')) return ok({ version: 12, data: { ...defaultState(), motto: 'from the backup' } });
     if (url === '/state' && opts.method === 'POST') return ok({ ok: true });
     return { ok: false, status: 404, json: async () => ({}) };
@@ -43,9 +43,9 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 test('shows where data lives and the backups', () => {
-  expect(dialog().textContent).toContain('~/.conor-os/data.json');
+  expect(dialog().textContent).toContain('~/.lifeos/data.json');
   expect(dialog().textContent).toContain('Backups (1)');
-  expect(dialog().querySelector('input[aria-label="Backup folder"]').value).toBe('~/Documents/Conor-OS Backups');
+  expect(dialog().querySelector('input[aria-label="Backup folder"]').value).toBe('~/Documents/LifeOS Backups');
 });
 
 test('change how often, back up now, restore', async () => {
@@ -55,7 +55,7 @@ test('change how often, back up now, restore', async () => {
 
   await act(async () => { button(dialog(), 'Back up now').click(); });
   await flush();
-  expect(dialog().textContent).toContain('Backed up as conor-os-backup-2026-12-09.json');
+  expect(dialog().textContent).toContain('Backed up as lifeos-backup-2026-12-09.json');
 
   await act(async () => { button(dialog(), 'Restore').click(); });
   await flush();

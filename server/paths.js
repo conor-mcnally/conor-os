@@ -1,19 +1,19 @@
 // Where the dashboard keeps everything on this computer. One folder, shared by
 // the browser dashboard (npm start) and the desktop app:
 //
-//   ~/.conor-os/             (%USERPROFILE%\.conor-os on Windows)
+//   ~/.lifeos/             (%USERPROFILE%\.lifeos on Windows)
 //     data.json              your dashboard data
 //     calendar.json          calendar connections
 //     backup.json            backup settings
 //     garmin/                Garmin history, today's numbers, Python helper
 //
-// Set CONOR_OS_DIR to use somewhere else (the tests do).
+// Set LIFEOS_DIR to use somewhere else (the tests do).
 const os = require('os');
 const path = require('path');
 
-const DATA_DIR = process.env.CONOR_OS_DIR
-  ? path.resolve(process.env.CONOR_OS_DIR.replace(/^~(?=$|[\\/])/, os.homedir()))
-  : path.join(os.homedir(), '.conor-os');
+const DATA_DIR = process.env.LIFEOS_DIR
+  ? path.resolve(process.env.LIFEOS_DIR.replace(/^~(?=$|[\\/])/, os.homedir()))
+  : path.join(os.homedir(), '.lifeos');
 
 // A path written the way people on this system expect (~/… or %USERPROFILE%\…)
 function display(p) {

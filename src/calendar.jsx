@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { dateKey, useNow } from './time';
 
 const REFRESH_MS = 5 * 60 * 1000;
-const HEADERS = { 'X-Requested-With': 'conor-os', 'Content-Type': 'application/json' };
+const HEADERS = { 'X-Requested-With': 'lifeos', 'Content-Type': 'application/json' };
 
 async function request(url, body) {
   const res = await fetch(url, body === undefined

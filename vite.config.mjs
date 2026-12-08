@@ -12,7 +12,7 @@ function localRoutes() {
   const app = express();
   addRoutes(app);
   return {
-    name: 'conor-os-local-routes',
+    name: 'lifeos-local-routes',
     configureServer(server) { server.middlewares.use(app); },
     configurePreviewServer(server) { server.middlewares.use(app); },
   };

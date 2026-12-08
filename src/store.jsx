@@ -1,5 +1,5 @@
 // ============================================================
-//  CONOR/OS — STORE
+//  LIFEOS — STORE
 //  Holds all dashboard data and saves it to the browser
 //  (localStorage). The first time the app opens, it starts
 //  from the defaults in data.js.
@@ -13,7 +13,7 @@ import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
-const STORAGE_KEY = 'conor-os';
+const STORAGE_KEY = 'lifeos';
 const VERSION = 12;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
@@ -258,12 +258,12 @@ export function rollover(state, now = new Date()) {
 }
 
 // ── Loading and saving ─────────────────────────────────────
-// The real copy is a file on this computer (~/.conor-os/data.json, via the
+// The real copy is a file on this computer (~/.lifeos/data.json, via the
 // local server), shared with the desktop app. The browser keeps a copy too:
 // it applies your theme before the page draws, and covers the moment between
 // a change and the file being written. Whichever copy is newer wins.
 
-const HEADERS = { 'X-Requested-With': 'conor-os', 'Content-Type': 'application/json' };
+const HEADERS = { 'X-Requested-With': 'lifeos', 'Content-Type': 'application/json' };
 
 function readLocal() {
   try {
@@ -329,7 +329,7 @@ export function downloadBackup(state) {
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `conor-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `lifeos-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -344,7 +344,7 @@ export function parseBackup(text) {
   }
   const data = parsed && typeof parsed === 'object' && 'data' in parsed ? parsed.data : parsed;
   if (!data || typeof data !== 'object' || !SECTIONS.some(key => key in data)) {
-    throw new Error("That file doesn't look like a Conor/OS backup.");
+    throw new Error("That file doesn't look like a LifeOS backup.");
   }
   return rollover(withDefaults(data, (data === parsed.data && parsed.version) || 0));
 }

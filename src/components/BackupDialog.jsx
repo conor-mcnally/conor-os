@@ -5,7 +5,7 @@ import { ErrorText, FORM_FIELD, Modal, PRIMARY_BUTTON, SECONDARY_BUTTON } from '
 // Backups: where your data lives, how often it's backed up and where, and
 // restoring from a backup. The local server does the work (server/backups.js).
 
-const HEADERS = { 'X-Requested-With': 'conor-os', 'Content-Type': 'application/json' };
+const HEADERS = { 'X-Requested-With': 'lifeos', 'Content-Type': 'application/json' };
 const post = async (url, body) => {
   const res = await fetch(url, { method: 'POST', headers: HEADERS, body: JSON.stringify(body ?? {}) });
   const data = await res.json().catch(() => ({}));

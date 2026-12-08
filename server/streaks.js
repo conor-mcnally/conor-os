@@ -13,7 +13,7 @@
 const CACHE_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 15 * 1000;
 const MAX_MONTHS = 36; // how far back a chess streak is followed
-const UA = 'Conor-OS personal dashboard';
+const UA = 'LifeOS personal dashboard';
 
 const pad = n => String(n).padStart(2, '0');
 const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

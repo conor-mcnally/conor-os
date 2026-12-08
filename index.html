@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Conor/OS</title>
+    <title>LifeOS</title>
     <script>
       // Apply the saved theme before the page draws, so it doesn't flash the default
       try {
-        var saved = JSON.parse(localStorage.getItem('conor-os'));
+        var saved = JSON.parse(localStorage.getItem('lifeos'));
         var theme = saved && saved.data && saved.data.theme;
         if (theme === 'system') {
           theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

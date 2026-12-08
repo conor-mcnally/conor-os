@@ -36,7 +36,7 @@ const mount = async () => {
 const record = (motto, savedAt) => ({ version: 12, savedAt, data: { ...defaultState(), motto } });
 
 test('first run: the browser copy is uploaded to create the file', async () => {
-  localStorage.setItem('conor-os', JSON.stringify(record('from the browser', '2026-12-01T00:00:00.000Z')));
+  localStorage.setItem('lifeos', JSON.stringify(record('from the browser', '2026-12-01T00:00:00.000Z')));
   await mount();
   expect(container.textContent).toBe('from the browser');
   await act(async () => { vi.advanceTimersByTime(500); });
@@ -45,7 +45,7 @@ test('first run: the browser copy is uploaded to create the file', async () => {
 
 test('the newer copy wins', async () => {
   file = record('from the file (newer)', '2026-12-08T10:00:00.000Z');
-  localStorage.setItem('conor-os', JSON.stringify(record('browser (older)', '2026-12-07T10:00:00.000Z')));
+  localStorage.setItem('lifeos', JSON.stringify(record('browser (older)', '2026-12-07T10:00:00.000Z')));
   await mount();
   expect(container.textContent).toBe('from the file (newer)');
 });
@@ -55,7 +55,7 @@ test('changes save to the file; changes made elsewhere are picked up on return',
   act(() => container.querySelector('button').click());
   await act(async () => { vi.advanceTimersByTime(500); });
   expect(file.data.motto).toBe('changed');
-  expect(JSON.parse(localStorage.getItem('conor-os')).data.motto).toBe('changed');
+  expect(JSON.parse(localStorage.getItem('lifeos')).data.motto).toBe('changed');
 
   // The desktop app saves something newer…
   file = record('edited in the app', new Date(Date.now() + 60000).toISOString());
@@ -66,18 +66,18 @@ test('changes save to the file; changes made elsewhere are picked up on return',
 
 test('no server (e.g. a plain static build): still works from the browser copy', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
-  localStorage.setItem('conor-os', JSON.stringify(record('offline copy', '2026-12-01T00:00:00.000Z')));
+  localStorage.setItem('lifeos', JSON.stringify(record('offline copy', '2026-12-01T00:00:00.000Z')));
   await mount();
   expect(container.textContent).toBe('offline copy');
   act(() => container.querySelector('button').click());
-  expect(JSON.parse(localStorage.getItem('conor-os')).data.motto).toBe('changed');
+  expect(JSON.parse(localStorage.getItem('lifeos')).data.motto).toBe('changed');
 });
 
 test('real data beats the untouched starting data, even if that is newer', async () => {
   // e.g. the desktop app was opened first and saved the examples
   file = { ...record('example data', '2026-12-09T09:00:00.000Z'), fresh: true };
   // your existing browser data from before saving to a file (no save time at all)
-  localStorage.setItem('conor-os', JSON.stringify({ version: 11, data: { ...defaultState(), motto: 'my real data' } }));
+  localStorage.setItem('lifeos', JSON.stringify({ version: 11, data: { ...defaultState(), motto: 'my real data' } }));
   await mount();
   expect(container.textContent).toBe('my real data');
   await act(async () => { vi.advanceTimersByTime(500); });
@@ -95,7 +95,7 @@ test('a brand-new install saves its starting data marked fresh, until you change
 });
 
 test('returning to the tab never swaps real data for fresh starting data', async () => {
-  localStorage.setItem('conor-os', JSON.stringify(record('mine', '2026-12-01T00:00:00.000Z')));
+  localStorage.setItem('lifeos', JSON.stringify(record('mine', '2026-12-01T00:00:00.000Z')));
   await mount();
   file = { ...record('examples', new Date(Date.now() + 60000).toISOString()), fresh: true };
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });

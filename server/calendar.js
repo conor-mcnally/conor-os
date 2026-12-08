@@ -6,7 +6,7 @@
 //   - Google Calendar (or any iCal link) via its secret iCal address
 //
 //  Plain Node, so it works on macOS and Windows. Connection details are saved
-//  in ~/.conor-os/calendar.json (readable only by you, outside the project) and
+//  in ~/.lifeos/calendar.json (readable only by you, outside the project) and
 //  are never sent to the browser.
 // ============================================================
 const fs = require('fs');

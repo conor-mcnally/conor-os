@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'conor-os-test-'));
-process.env.CONOR_OS_DIR = dir;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lifeos-test-'));
+process.env.LIFEOS_DIR = dir;
 const require = createRequire(import.meta.url);
 const express = require('express');
 const backups = require('./backups.js');
@@ -14,7 +14,7 @@ const addRoutes = require('./routes.js');
 
 let base;
 let server;
-const H = { 'X-Requested-With': 'conor-os', 'Content-Type': 'application/json' };
+const H = { 'X-Requested-With': 'lifeos', 'Content-Type': 'application/json' };
 const call = async (method, url, body, headers = H) => {
   const res = await fetch(base + url, { method, headers, body: body ? JSON.stringify(body) : undefined });
   return [res.status, await res.json().catch(() => null)];
@@ -50,12 +50,12 @@ test('backups: settings, back up now, one per day, keep the newest N, restore', 
 
   // Pretend it's been running a while: back-dated backups, then prune to 2
   for (const day of ['2026-11-01', '2026-11-08', '2026-11-15']) {
-    fs.writeFileSync(path.join(folder, `conor-os-backup-${day}.json`), '{"data":{}}');
+    fs.writeFileSync(path.join(folder, `lifeos-backup-${day}.json`), '{"data":{}}');
   }
   fs.writeFileSync(path.join(folder, 'my-own-notes.txt'), 'leave me alone');
   backups.backup({ force: true });
   const names = fs.readdirSync(folder).sort();
-  expect(names.filter(n => n.startsWith('conor-os-backup-'))).toHaveLength(2);
+  expect(names.filter(n => n.startsWith('lifeos-backup-'))).toHaveLength(2);
   expect(names).toContain('my-own-notes.txt');                     // only our own files are ever removed
 
   // Weekly: not due again the same week

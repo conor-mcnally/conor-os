@@ -8,7 +8,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { dateKey, useNow } from './time';
 
 const AUTO_SYNC_AFTER_MS = 30 * 60 * 1000;
-const HEADERS = { 'X-Requested-With': 'conor-os' };
+const HEADERS = { 'X-Requested-With': 'lifeos' };
 
 async function post(url, body) {
   const res = await fetch(url, {

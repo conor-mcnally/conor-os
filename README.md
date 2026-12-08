@@ -1,4 +1,4 @@
-# Conor/OS
+# LifeOS
 
 A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, goals and money. Built in React.
 
@@ -6,17 +6,17 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 
 ## Install
 
-1. Go to **[the latest release](https://github.com/conor-mcnally/conor-os/releases/latest)**.
+1. Go to **[the latest release](https://github.com/conor-mcnally/lifeos/releases/latest)**.
 2. Under **Assets**, download the file for your computer:
-   - **Windows:** `Conor-OS.Setup.<version>.exe`
+   - **Windows:** `LifeOS.Setup.<version>.exe`
    - **Mac:** click the Apple menu  → **About This Mac** to see which chip you have.
-     - **Chip: Apple M1, M2, M3…** → `Conor-OS-<version>-arm64.dmg`
-     - **Processor: Intel** → `Conor-OS-<version>.dmg`
+     - **Chip: Apple M1, M2, M3…** → `LifeOS-<version>-arm64.dmg`
+     - **Processor: Intel** → `LifeOS-<version>.dmg`
 
 **On a Mac**
-1. Open the downloaded file and drag **Conor-OS** into **Applications**.
-2. Open Conor-OS from Applications. macOS will say it can't check the app is safe. That's expected: it's a small personal app, not from the App Store. Click **Done**.
-3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Conor-OS message. Enter your password if asked.
+1. Open the downloaded file and drag **LifeOS** into **Applications**.
+2. Open LifeOS from Applications. macOS will say it can't check the app is safe. That's expected: it's a small personal app, not from the App Store. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the LifeOS message. Enter your password if asked.
 4. Open the app again and click **Open**. You only do this once.
 
 **On Windows**
@@ -25,6 +25,8 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 3. It installs and opens by itself.
 
 **Updates:** when there's a new version, the app shows **Update available**. Download it from the same page and install it the same way. Your data is kept.
+
+**Had it when it was called Conor-OS (v1.0.0 or v1.0.1)?** LifeOS is a separate app and starts with fresh data. Install it as above, then remove the old one: on a Mac, drag **Conor-OS** from Applications to the Bin; on Windows, uninstall **Conor-OS** in Settings → Apps.
 
 Everything below is for running it from the code.
 
@@ -36,7 +38,7 @@ Everything below is for running it from the code.
 Make sure you have [Node.js](https://nodejs.org/) installed (v16+), then:
 
 ```bash
-cd conor-os
+cd lifeos
 npm install
 ```
 
@@ -85,9 +87,9 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Health:** logged values reset to 0 at midnight, and targets are kept.
 - **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.
 
-**Where your data lives:** a file on this computer, `~/.conor-os/data.json` (`%USERPROFILE%\.conor-os` on Windows), through the local server. Every browser and the desktop app share it. The browser keeps a copy too, so the theme applies instantly; whichever copy is newer wins, and real data always beats untouched starting data. The same folder holds calendar connections and Garmin history (`garmin/`).
+**Where your data lives:** a file on this computer, `~/.lifeos/data.json` (`%USERPROFILE%\.lifeos` on Windows), through the local server. Every browser and the desktop app share it. The browser keeps a copy too, so the theme applies instantly; whichever copy is newer wins, and real data always beats untouched starting data. The same folder holds calendar connections and Garmin history (`garmin/`).
 
-**Backups:** in the footer. By default they're daily copies of your data in `~/Documents/Conor-OS Backups`, keeping the latest 14. You can choose daily, weekly or off, a different folder (somewhere in iCloud Drive or Dropbox keeps a copy off this computer), back up now, or restore any backup. Backups are the same format as Export, so Import reads them too.
+**Backups:** in the footer. By default they're daily copies of your data in `~/Documents/LifeOS Backups`, keeping the latest 14. You can choose daily, weekly or off, a different folder (somewhere in iCloud Drive or Dropbox keeps a copy off this computer), back up now, or restore any backup. Backups are the same format as Export, so Import reads them too.
 
 `src/data.js` holds the **starting data** for a fresh dashboard. Editing it won't change a dashboard that has already saved data; use `Reset` to reload from it.
 
@@ -103,7 +105,7 @@ electron/main.cjs          ← the desktop app: runs the server, opens the windo
 electron/updates.cjs       ← checks GitHub for a newer release
 scripts/release.js         ← build both apps and publish a GitHub release
 server/routes.js           ← local routes: data file, backups, Garmin, calendars (this computer only)
-server/paths.js            ← the data folder (~/.conor-os)
+server/paths.js            ← the data folder (~/.lifeos)
 server/state.js            ← your data file
 server/backups.js          ← automatic backups
 garmin/sync.py             ← Garmin → dashboard sync script
@@ -154,13 +156,13 @@ src/
 
 ## Desktop App
 
-Conor/OS runs as a desktop app (Electron) for macOS and Windows. It runs the same local server itself, so there's no `npm start`, and uses the same data folder (`~/.conor-os`) as the browser version, so nothing needs moving.
+LifeOS runs as a desktop app (Electron) for macOS and Windows. It runs the same local server itself, so there's no `npm start`, and uses the same data folder (`~/.lifeos`) as the browser version, so nothing needs moving.
 
 ```bash
 npm run app          # build and open the desktop app
 npm run app:check    # build, open it hidden, check it loads, quit
-npm run dist:mac     # Mac app → release/Conor-OS-<version>-arm64.dmg (Apple Silicon) and Conor-OS-<version>.dmg (Intel)
-npm run dist:win     # Windows installer → release/Conor-OS Setup <version>.exe
+npm run dist:mac     # Mac app → release/LifeOS-<version>-arm64.dmg (Apple Silicon) and LifeOS-<version>.dmg (Intel)
+npm run dist:win     # Windows installer → release/LifeOS Setup <version>.exe
 ```
 
 The apps aren't signed, so the first time they're opened:
@@ -191,7 +193,7 @@ To add your calendars, click **Connect a calendar** under Schedule, or **Calenda
 
 Events refresh every 5 minutes, and when you come back to the tab. Repeating events, moved or skipped repeats, and time zones are handled.
 
-Connection details are saved in `~/.conor-os/calendar.json`, readable only by you and outside the project folder, so they're never committed. They're never sent to the browser. The calendar code is plain Node, so it works on Windows as well as macOS.
+Connection details are saved in `~/.lifeos/calendar.json`, readable only by you and outside the project folder, so they're never committed. They're never sent to the browser. The calendar code is plain Node, so it works on Windows as well as macOS.
 
 ## Garmin Sync
 

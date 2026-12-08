@@ -1,6 +1,6 @@
 {
-  "name": "conor-os",
-  "version": "1.0.1",
+  "name": "lifeos",
+  "version": "1.0.2",
   "private": true,
   "dependencies": {
     "express": "^5.3.0",
@@ -17,7 +17,7 @@
     "garmin:login": "node scripts/garmin.js login",
     "garmin": "node scripts/garmin.js sync",
     "app": "vite build && electron .",
-    "app:check": "vite build && CONOR_OS_SMOKE_TEST=1 electron .",
+    "app:check": "vite build && LIFEOS_SMOKE_TEST=1 electron .",
     "dist:mac": "vite build && electron-builder --mac",
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js"
@@ -51,8 +51,8 @@
   "main": "electron/main.cjs",
   "author": "conor-mcnally",
   "build": {
-    "appId": "com.conoros.dashboard",
-    "productName": "Conor-OS",
+    "appId": "com.lifeos.dashboard",
+    "productName": "LifeOS",
     "directories": {
       "output": "release"
     },

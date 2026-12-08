@@ -105,7 +105,7 @@ function AppleSection() {
       <Steps>
         <li>Go to <ExternalLink href="https://account.apple.com">account.apple.com</ExternalLink> and sign in.</li>
         <li>Open <strong>Sign-In and Security</strong>, then <strong>App-Specific Passwords</strong>.</li>
-        <li>Create one called “Conor/OS” and paste it below.</li>
+        <li>Create one called “LifeOS” and paste it below.</li>
       </Steps>
       <input
         type="email"

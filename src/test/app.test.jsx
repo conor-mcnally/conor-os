@@ -12,7 +12,7 @@ const flush = async () => { for (let i = 0; i < 5; i++) await act(async () => { 
 const panel = (title) => [...container.querySelectorAll('section')].find(s => s.querySelector('h2').textContent.startsWith(title));
 const titles = () => [...container.querySelectorAll('section h2 > span:first-child')].map(s => s.textContent.replace(/ · .*/, ''));
 const button = (scope, text) => [...scope.querySelectorAll('button')].find(b => b.textContent.trim().endsWith(text) || b.getAttribute('aria-label') === text);
-const saved = () => JSON.parse(localStorage.getItem('conor-os')).data;
+const saved = () => JSON.parse(localStorage.getItem('lifeos')).data;
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });

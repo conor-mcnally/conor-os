@@ -11,7 +11,7 @@
 //   POST /garmin/logout    forget the saved Garmin login
 //   POST /garmin/sync      run garmin/sync.py once and wait for it
 //
-//   GET  /state                    your dashboard data (~/.conor-os/data.json)
+//   GET  /state                    your dashboard data (~/.lifeos/data.json)
 //   POST /state                    { version, savedAt, data } save it (then back up if due)
 //   GET  /backup/status            backup settings and the latest backups
 //   POST /backup/settings          { folder?, frequency?, keep? }
@@ -56,7 +56,7 @@ function guard(req, res) {
     res.status(403).json({ error: 'This is only available on this computer' });
     return false;
   }
-  if (req.method !== 'GET' && req.get('X-Requested-With') !== 'conor-os') {
+  if (req.method !== 'GET' && req.get('X-Requested-With') !== 'lifeos') {
     res.status(400).json({ error: 'Bad request' });
     return false;
   }

@@ -22,7 +22,7 @@ export default function UpdateBanner() {
     <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/40 bg-accent-soft px-4 py-2.5 text-sm text-ink">
       <span aria-hidden>✨</span>
       <span className="flex-1">
-        <span className="font-semibold">Version {info.update.version}</span> of Conor/OS is available (you have {info.version}).
+        <span className="font-semibold">Version {info.update.version}</span> of LifeOS is available (you have {info.version}).
         {' '}Download it, then replace this app with the new one. Your data stays as it is.
       </span>
       <a href={info.update.url} target="_blank" rel="noopener noreferrer" className="rounded-md bg-accent px-3 py-1 font-semibold text-on-accent hover:opacity-90">

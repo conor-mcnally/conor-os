@@ -1,4 +1,4 @@
-// Your dashboard data, saved as a file: ~/.conor-os/data.json
+// Your dashboard data, saved as a file: ~/.lifeos/data.json
 // The browser keeps a copy too (so the theme applies instantly), but this
 // file is the real one, shared with the desktop app.
 const fs = require('fs');

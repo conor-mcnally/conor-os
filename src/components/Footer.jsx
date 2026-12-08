@@ -58,7 +58,7 @@ export default function Footer() {
         <button type="button" className={`${LINK} hover:text-danger`} onClick={reset}>Reset</button>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={importBackup} className="hidden" />
 
-        <span className="ml-3 text-xs text-ink-faint">Conor/OS v{version}</span>
+        <span className="ml-3 text-xs text-ink-faint">LifeOS v{version}</span>
       </div>
       <BackupDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />
     </footer>

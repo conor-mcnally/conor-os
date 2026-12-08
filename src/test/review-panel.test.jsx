@@ -53,7 +53,7 @@ test('choose sections in Edit; look back a week', () => {
   act(() => box('Money').click());
   act(() => box('Mood').click());
   act(() => button('Done').click());
-  expect(JSON.parse(localStorage.getItem('conor-os')).data.review.sections).toMatchObject({ money: false, mood: true });
+  expect(JSON.parse(localStorage.getItem('lifeos')).data.review.sections).toMatchObject({ money: false, mood: true });
   expect(review().textContent).toContain('No moods logged');
   expect(review().textContent).not.toContain('Month so far');
   act(() => button('Previous week').click());

@@ -27,7 +27,7 @@ const SCRIPT = path.join(ROOT, 'garmin', 'sync.py');
 const REQUIREMENTS = path.join(ROOT, 'garmin', 'requirements.txt');
 
 // Your Garmin data and the Python helper live in the shared data folder
-// (~/.conor-os/garmin), so the browser dashboard and the desktop app share them
+// (~/.lifeos/garmin), so the browser dashboard and the desktop app share them
 const GARMIN_DIR = path.join(DATA_DIR, 'garmin');
 const GARMIN_FILE = path.join(GARMIN_DIR, 'garmin.json');
 const HISTORY_FILE = path.join(GARMIN_DIR, 'history.json');
@@ -155,7 +155,7 @@ function install(log = () => {}) {
 // Passwords travel on stdin, never in arguments.
 function runScript(args, input, timeoutMs = 90 * 1000) {
   return new Promise(resolve => {
-    const child = spawn(pythonPath(), [SCRIPT, ...args], { cwd: ROOT, windowsHide: true, env: { ...process.env, CONOR_OS_DIR: DATA_DIR } });
+    const child = spawn(pythonPath(), [SCRIPT, ...args], { cwd: ROOT, windowsHide: true, env: { ...process.env, LIFEOS_DIR: DATA_DIR } });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill(), timeoutMs);

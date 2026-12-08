@@ -20,7 +20,7 @@ async function main() {
   const args = command === 'login' ? ['login'] : [];
   return new Promise(resolve => {
     const child = spawn(garmin.pythonPath(), [garmin.SCRIPT, ...args], {
-      cwd: garmin.ROOT, stdio: 'inherit', env: { ...process.env, CONOR_OS_DIR: garmin.DATA_DIR },
+      cwd: garmin.ROOT, stdio: 'inherit', env: { ...process.env, LIFEOS_DIR: garmin.DATA_DIR },
     });
     child.on('error', err => { console.error(err.message); resolve(1); });
     child.on('exit', code => resolve(code ?? 1));

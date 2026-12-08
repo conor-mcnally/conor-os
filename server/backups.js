@@ -1,5 +1,5 @@
 // Automatic backups: copies of your data file in a folder you choose.
-//   conor-os-backup-YYYY-MM-DD.json  (at most one a day; the latest that day wins)
+//   lifeos-backup-YYYY-MM-DD.json  (at most one a day; the latest that day wins)
 // Daily or weekly, keeping the most recent `keep` of them. A backup is the
 // same format as Export, so Import can read it too.
 const fs = require('fs');
@@ -9,9 +9,9 @@ const { DATA_DIR, display, writeJsonFile } = require('./paths');
 const { readState, STATE_LABEL } = require('./state');
 
 const CONFIG_FILE = path.join(DATA_DIR, 'backup.json');
-const DEFAULT_FOLDER = path.join(os.homedir(), 'Documents', 'Conor-OS Backups');
+const DEFAULT_FOLDER = path.join(os.homedir(), 'Documents', 'LifeOS Backups');
 const FREQUENCIES = { daily: 1, weekly: 7, off: null };
-const NAME = /^conor-os-backup-(\d{4}-\d{2}-\d{2})\.json$/;
+const NAME = /^lifeos-backup-(\d{4}-\d{2}-\d{2})\.json$/;
 let lastError = null; // why the last backup failed, shown in the Backups dialog
 
 const localDay = (d = new Date()) =>
@@ -32,7 +32,7 @@ function saveConfig(patch) {
   const config = { ...readConfig() };
   if (patch.folder !== undefined) {
     let folder = String(patch.folder).trim().replace(/^~(?=$|[\\/])/, os.homedir());
-    if (!folder || !path.isAbsolute(folder)) throw new Error('Choose a full folder path, e.g. ~/Documents/Conor-OS Backups');
+    if (!folder || !path.isAbsolute(folder)) throw new Error('Choose a full folder path, e.g. ~/Documents/LifeOS Backups');
     folder = path.resolve(folder);
     try { fs.mkdirSync(folder, { recursive: true }); } catch (err) { throw new Error(`Can't use that folder: ${err.message}`); }
     config.folder = folder;
@@ -90,7 +90,7 @@ function backupNow({ force = false, now = new Date() } = {}) {
     if (daysSince < every) return { done: false, reason: 'not due' };
   }
 
-  const name = `conor-os-backup-${localDay(now)}.json`;
+  const name = `lifeos-backup-${localDay(now)}.json`;
   writeJsonFile(path.join(config.folder, name), { ...saved, backedUpAt: now.toISOString() });
 
   // Keep only the newest `keep` (and only ever touch our own files)

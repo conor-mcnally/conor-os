@@ -1,5 +1,5 @@
 // Is there a newer release on GitHub? (Used by the desktop app's main process.)
-const RELEASES = 'https://api.github.com/repos/conor-mcnally/conor-os/releases/latest';
+const RELEASES = 'https://api.github.com/repos/conor-mcnally/lifeos/releases/latest';
 
 const parts = (v) => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 

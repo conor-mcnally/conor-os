@@ -1,5 +1,5 @@
 // ============================================================
-//  CONOR/OS — STARTING DATA
+//  LIFEOS — STARTING DATA
 //  This is what a brand-new dashboard starts with. After that,
 //  everything is edited on the dashboard itself and saved in
 //  the browser, so changes here won't show up on their own.

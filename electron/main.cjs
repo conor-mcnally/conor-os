@@ -1,9 +1,9 @@
 // ============================================================
-//  Conor/OS desktop app (Electron)
+//  LifeOS desktop app (Electron)
 //
 //  Runs the same local server as `npm start` (your data file, backups,
 //  Garmin, calendars), serves the built dashboard from it, and opens a
-//  window onto it. Data lives in ~/.conor-os, shared with the browser
+//  window onto it. Data lives in ~/.lifeos, shared with the browser
 //  version, so nothing moves when you switch.
 //
 //  Updates: on launch (and every 6 hours) it asks GitHub for the latest
@@ -18,7 +18,7 @@ const { latestUpdate } = require('./updates.cjs');
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PREFERRED_PORT = 47321;   // fixed, so the browser-side cache keeps the same address
-const SMOKE_TEST = process.env.CONOR_OS_SMOKE_TEST === '1'; // load, report, quit (used to check builds)
+const SMOKE_TEST = process.env.LIFEOS_SMOKE_TEST === '1'; // load, report, quit (used to check builds)
 
 // ── Update check ────────────────────────────────────────────
 
@@ -57,7 +57,7 @@ function openWindow(url) {
     height: 940,
     minWidth: 900,
     minHeight: 600,
-    title: 'Conor/OS',
+    title: 'LifeOS',
     show: !SMOKE_TEST,
     backgroundColor: '#f5f5f4',
     autoHideMenuBar: true,
