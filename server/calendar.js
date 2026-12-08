@@ -268,19 +268,20 @@ function eventsBetween(icsText, start, end, cal) {
   return out;
 }
 
-// ── Events for a day ────────────────────────────────────────
+// ── Events for a range of days ──────────────────────────────
 
-const dayCache = new Map(); // "YYYY-MM-DD" → { at, result }
-function clearCaches() { dayCache.clear(); icsCache.clear(); }
+const rangeCache = new Map(); // "YYYY-MM-DD+N" → { at, result }
+function clearCaches() { rangeCache.clear(); icsCache.clear(); }
 
-// day: "YYYY-MM-DD" in this computer's local time
-async function eventsFor(day, { fresh = false } = {}) {
-  const hit = dayCache.get(day);
+// From local midnight on `day` ("YYYY-MM-DD", this computer's time) for `days` days
+async function eventsFor(day, { days = 1, fresh = false } = {}) {
+  const key = `${day}+${days}`;
+  const hit = rangeCache.get(key);
   if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.result;
 
   const [y, m, d] = day.split('-').map(Number);
   const start = new Date(y, m - 1, d);
-  const end = new Date(y, m - 1, d + 1);
+  const end = new Date(y, m - 1, d + days);
   const { apple, links } = readConfig();
 
   const errors = [];
@@ -296,8 +297,8 @@ async function eventsFor(day, { fresh = false } = {}) {
 
   const events = (await Promise.all(jobs)).flat()
     .sort((a, b) => (b.allDay - a.allDay) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
-  const result = { day, events, errors, fetchedAt: new Date().toISOString() };
-  if (!errors.length) dayCache.set(day, { at: Date.now(), result });
+  const result = { day, days, events, errors, fetchedAt: new Date().toISOString() };
+  if (!errors.length) rangeCache.set(key, { at: Date.now(), result });
   return result;
 }
 

@@ -1,5 +1,5 @@
-// Calendars for the Schedule panel: which are connected, today's events, and
-// the Calendars dialog's actions. The dev server does the work
+// Calendars for the Schedule panel: which are connected, events for the days
+// on show, and the Calendars dialog's actions. The dev server does the work
 // (server/calendar.js); this just asks it.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { dateKey, useNow } from './time';
@@ -25,6 +25,9 @@ export function CalendarProvider({ children }) {
   const [day, setDay] = useState({ key: null, events: [], errors: [], loading: false });
   const [dialogOpen, setDialogOpen] = useState(false);
   const today = dateKey(useNow(60 * 1000));
+  // The days the Schedule panel is showing: { start: "YYYY-MM-DD", days }
+  const [range, setRangeState] = useState({ start: today, days: 1 });
+  const rangeKey = `${range.start}+${range.days}`;
 
   const chosen = [...(status.apple?.calendars ?? []), ...status.links].filter(c => c.selected);
   const active = chosen.length > 0;
@@ -41,26 +44,26 @@ export function CalendarProvider({ children }) {
   const loadEvents = useCallback(async (fresh = false) => {
     setDay(d => ({ ...d, loading: true }));
     try {
-      const r = await request(`/calendar/events?day=${today}${fresh ? '&fresh=1' : ''}`);
-      setDay({ key: today, events: r.events, errors: r.errors, loading: false });
+      const r = await request(`/calendar/events?day=${range.start}&days=${range.days}${fresh ? '&fresh=1' : ''}`);
+      setDay({ key: rangeKey, events: r.events, errors: r.errors, loading: false });
     } catch (err) {
-      setDay({ key: today, events: [], errors: [err.message], loading: false });
+      setDay({ key: rangeKey, events: [], errors: [err.message], loading: false });
     }
-  }, [today]);
+  }, [range.start, range.days, rangeKey]);
 
   useEffect(() => { loadStatus(); }, [loadStatus]);
 
-  // Today's events: on open, when the day changes, every 5 minutes, and when
+  // Events for the days on show: when they change, every 5 minutes, and when
   // you come back to the tab
   const activeKey = chosen.map(c => c.id).join(',');
   useEffect(() => {
-    if (!activeKey) { setDay({ key: today, events: [], errors: [], loading: false }); return undefined; }
+    if (!activeKey) { setDay({ key: rangeKey, events: [], errors: [], loading: false }); return undefined; }
     loadEvents();
     const timer = setInterval(() => loadEvents(), REFRESH_MS);
     const onVisible = () => { if (document.visibilityState === 'visible') loadEvents(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
-  }, [activeKey, today, loadEvents]);
+  }, [activeKey, rangeKey, loadEvents]);
 
   // Every change returns the new status; events are then re-fetched fresh
   const apply = useCallback(async (promise) => {
@@ -76,6 +79,8 @@ export function CalendarProvider({ children }) {
     errors: day.errors,
     loading: day.loading,
     refresh: () => loadEvents(true),
+    // Ask for events from `start` ("YYYY-MM-DD") for `days` days
+    setRange: (start, days) => setRangeState(r => (r.start === start && r.days === days ? r : { start, days })),
     dialogOpen,
     openDialog: () => setDialogOpen(true),
     closeDialog: () => setDialogOpen(false),

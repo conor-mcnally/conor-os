@@ -67,7 +67,8 @@ src/
   store.js                 ← saving/loading, backups, weekly/monthly rollover
   garmin.js                ← reads the Garmin sync file
   setupProxy.js            ← dev server routes for Garmin and calendars
-  calendar.js              ← calendar connection + today's events (talks to setupProxy)
+  calendar.js              ← calendar connection + events for the days on show
+  schedule.js              ← calendar maths: routine days, overlap layout
   time.js                  ← date & time helpers
   index.css                ← font import + base styles
   themes.css               ← each theme's colours and fonts
@@ -79,7 +80,7 @@ src/
     Header.js              ← live clock + title
     HabitsPanel.js         ← weekly habit tracker
     VitalsPanel.js         ← steps, sleep, water, calories, Garmin stats
-    SchedulePanel.js       ← today's time blocks
+    SchedulePanel.js       ← calendar: day / week grid, routine editor
     QuestsPanel.js         ← tasks + quick add
     CampaignsPanel.js      ← goals with progress bars
     TreasuryPanel.js       ← money in, expenses, what's left
@@ -120,15 +121,18 @@ Run with `npm run electron`.
 
 ## Calendars
 
-The Schedule panel can show today's events from your calendars instead of the hand-typed blocks. With `npm start` running, click **Connect a calendar** in Schedule, or **Calendars** in the footer.
+The Schedule panel is a small calendar:
+- **Day view:** an hour grid with events at their real times (side by side when they overlap), all-day events on top, and a red line for the current time.
+- **Week view:** Monday to Sunday on the same grid. Click a day's heading to open it.
+- **Navigation:** ‹ Today › to move around, and a Day | Week switch.
 
+It shows your calendar events, read-only, alongside your **routine**: repeating blocks you set up with **Edit**. Each block has a start, an end and its weekdays, e.g. Deep work 09:00–12:00 on weekdays. Routine blocks have a dashed outline; calendar events use their calendar's colour.
+
+To add your calendars, click **Connect a calendar** under Schedule, or **Calendars** in the footer:
 - **Apple iCloud:** sign in with your Apple ID and an **app-specific password**. Make one at [account.apple.com](https://account.apple.com) under Sign-In and Security, then App-Specific Passwords. You can then choose which calendars to show.
 - **Google Calendar, or any iCal link:** paste the calendar's **Secret address in iCal format**. In Google Calendar it's under Settings, then your calendar, then Integrate calendar. Add one link per calendar. Outlook and other iCal links work too.
 
-**What you'll see:**
-- Events are read-only and refresh every 5 minutes, and when you come back to the tab.
-- All-day events show at the top, and "Now" follows each event's real start and end.
-- Repeating events, moved or skipped repeats, and time zones are handled.
+Events refresh every 5 minutes, and when you come back to the tab. Repeating events, moved or skipped repeats, and time zones are handled.
 
 Connection details are saved in `~/.conor-os/calendar.json`, readable only by you and outside the project folder, so they're never committed. They're never sent to the browser. The calendar code is plain Node, so it works on Windows as well as macOS.
 

@@ -34,15 +34,18 @@ export const VITALS = {
   calories:    { value: 1840,  target: 2400,  unit: "kcal"  },
 };
 
-// --- SCHEDULE ---
-// time: 24-hour start time. The block that's on "now" follows the clock.
+// --- SCHEDULE (routine) ---
+// Repeating blocks shown on the Schedule calendar next to your calendar events.
+// time / end: 24-hour. days: 0 = Monday … 6 = Sunday.
+const WEEKDAYS = [0, 1, 2, 3, 4];
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 export const SCHEDULE = [
-  { id: 1, time: "07:00", label: "Morning routine",     detail: "run & journal"       },
-  { id: 2, time: "09:00", label: "Deep work",           detail: "build the dashboard" },
-  { id: 3, time: "12:00", label: "Lunch",               detail: "and a walk"          },
-  { id: 4, time: "14:00", label: "Meetings",            detail: "client call"         },
-  { id: 5, time: "16:00", label: "Learning",            detail: "study block"         },
-  { id: 6, time: "19:00", label: "Evening",             detail: "wind down"           },
+  { id: 1, time: "07:00", end: "08:00", label: "Morning routine", detail: "run & journal",       days: EVERY_DAY },
+  { id: 2, time: "09:00", end: "12:00", label: "Deep work",       detail: "build the dashboard", days: WEEKDAYS },
+  { id: 3, time: "12:00", end: "13:00", label: "Lunch",           detail: "and a walk",          days: EVERY_DAY },
+  { id: 4, time: "14:00", end: "15:00", label: "Meetings",        detail: "client call",         days: WEEKDAYS },
+  { id: 5, time: "16:00", end: "17:00", label: "Learning",        detail: "study block",         days: WEEKDAYS },
+  { id: 6, time: "21:30", end: "22:30", label: "Evening",         detail: "wind down",           days: EVERY_DAY },
 ];
 
 // --- TASKS ---

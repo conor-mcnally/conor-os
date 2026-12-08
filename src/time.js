@@ -65,6 +65,9 @@ export function shortDay(key) {
     : date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
+// 870 → "14:30"
+export const fromMinutes = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
 // "14:30" → 870 (minutes since midnight), or null if not a valid time
 export function toMinutes(time) {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time ?? '');

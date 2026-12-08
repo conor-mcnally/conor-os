@@ -10,10 +10,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
-import { dateKey, daysBefore, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
+import { dateKey, daysBefore, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 7;
+const VERSION = 8;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -98,6 +98,20 @@ function retext(list, table) {
   });
 }
 
+// v7 → v8: routine blocks gained an end time and the weekdays they happen
+// on. Existing blocks end when the next one starts (at most 3 hours later,
+// or an hour if it's the last) and happen every day, as they used to show.
+function withEndsAndDays(schedule) {
+  const starts = schedule.map(b => toMinutes(b.time)).filter(m => m !== null).sort((a, b) => a - b);
+  return schedule.map(block => {
+    if (Array.isArray(block.days)) return block;
+    const start = toMinutes(block.time);
+    const next = start === null ? undefined : starts.find(m => m > start);
+    const end = start === null ? '' : fromMinutes(Math.min(next ?? start + 60, start + 180, 23 * 60 + 59));
+    return { ...block, end: block.end ?? end, days: [0, 1, 2, 3, 4, 5, 6] };
+  });
+}
+
 // Bring data saved by older versions up to date.
 function migrate(state) {
   // v1 → v2: schedule times were Roman numeral hours ("XIV") with a manual
@@ -153,7 +167,7 @@ function migrate(state) {
     hero: state.hero.title === OLD_HERO_TITLE ? { ...state.hero, title: seed.HERO.title } : state.hero,
     motto: state.motto === OLD_MOTTO ? seed.MOTTO : state.motto,
     habits: retext(state.habits, RETEXT.habits),
-    schedule: retext(schedule, RETEXT.schedule),
+    schedule: withEndsAndDays(retext(schedule, RETEXT.schedule)),
     quests: retext(state.quests, RETEXT.quests),
     campaigns: retext(state.campaigns, RETEXT.campaigns),
     // v5 → v6: a typed-in `streak` number became a log of days studied. An

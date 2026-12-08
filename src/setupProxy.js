@@ -10,7 +10,7 @@
 //   POST /garmin/sync      run garmin/sync.py once and wait for it
 //
 //   GET  /calendar/status              connected calendars (names and colours only)
-//   GET  /calendar/events?day=…        events for a day, from every chosen calendar
+//   GET  /calendar/events?day=…&days=N events from that day for N days (1–42), every chosen calendar
 //   POST /calendar/apple               { email, password } connect iCloud
 //   POST /calendar/apple/disconnect
 //   POST /calendar/links               { url } add a Google / iCal link
@@ -120,7 +120,8 @@ module.exports = function (app) {
     if (!guard(req, res)) return;
     const day = String(req.query.day || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ error: 'Bad day' });
-    reply(res, () => calendar.eventsFor(day, { fresh: req.query.fresh === '1' }));
+    const days = Math.min(42, Math.max(1, Number(req.query.days) || 1));
+    reply(res, () => calendar.eventsFor(day, { days, fresh: req.query.fresh === '1' }));
   });
 
   app.post('/calendar/apple', async (req, res) => {
