@@ -44,6 +44,7 @@ export const THEMES = [
       noStreak:    'No vigil kept',
       logToday:    'Keep vigil',
       loggedToday: 'Vigil kept',
+      targetDone:  'Mastered',
     },
   },
   { id: 'paper', name: 'Paper' },
@@ -86,6 +87,8 @@ export const THEMES = [
       noStreak:    'streak=0',
       logToday:    'log',
       loggedToday: 'logged',
+      count:       (done, total, unit) => `${done}/${total} ${unit}`,
+      targetDone:  'done',
     },
   },
   {
@@ -126,6 +129,7 @@ export const THEMES = [
       noStreak:    'No active run',
       logToday:    'Log session',
       loggedToday: 'Logged',
+      targetDone:  'Mission complete',
     },
   },
 ];

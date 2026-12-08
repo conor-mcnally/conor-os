@@ -33,7 +33,8 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - tap **Log today** on a Learning topic when you've studied (the streak counts itself)
-  - click or drag any progress bar (Learning, Goals) to set it
+  - Learning topics can have a target, set in Edit: **days** (logged days count towards it, e.g. 12 of 30 days) or **units** (tap **+1**, e.g. 7 of 24 lessons)
+  - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
 - **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark, Skyrim, Paper, Terminal and Starship. Skyrim, Terminal and Starship also rename the app's labels (e.g. Active Quests, `todo.txt`, Active Missions). Your own entries are never renamed.

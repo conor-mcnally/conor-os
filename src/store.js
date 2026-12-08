@@ -13,7 +13,7 @@ import { applyTheme, followSystemTheme } from './themes';
 import { dateKey, daysBefore, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 6;
+const VERSION = 7;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -158,8 +158,13 @@ function migrate(state) {
     campaigns: retext(state.campaigns, RETEXT.campaigns),
     // v5 → v6: a typed-in `streak` number became a log of days studied. An
     // existing streak is kept as that many days logged up to yesterday.
-    studies: retext(state.studies, RETEXT.studies).map(({ streak, ...study }) =>
-      Array.isArray(study.log) ? study : { ...study, log: daysBefore(new Date(), Math.max(0, streak || 0)) }),
+    // v6 → v7: the free-floating `progress` % became an optional target:
+    // { type: 'days', total } or { type: 'units', total, unit, done }.
+    studies: retext(state.studies, RETEXT.studies).map(({ streak, progress, ...study }) => ({
+      ...study,
+      log: Array.isArray(study.log) ? study.log : daysBefore(new Date(), Math.max(0, streak || 0)),
+      target: study.target === undefined ? null : study.target,
+    })),
     treasury,
     vitals,
     archive,

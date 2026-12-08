@@ -2,26 +2,86 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { dateKey, streakFrom, useNow } from '../time';
-import { AddButton, Panel, ProgressSlider, RemoveButton, TextField } from './ui';
+import { AddButton, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
 
-// Edit mode is only for naming: streaks come from "Log today" and progress
-// is set on the bar itself.
+// Each topic has a streak (from "Log today") and an optional target:
+//   days  — logged days count towards it, e.g. 12 of 30 days
+//   units — counted with a +1 button, e.g. 7 of 24 lessons
+const TARGET_TYPES = [
+  { id: null,    label: 'None' },
+  { id: 'days',  label: 'Days' },
+  { id: 'units', label: 'Units' },
+];
+const DEFAULT_TARGET = {
+  days:  { type: 'days', total: 30 },
+  units: { type: 'units', total: 10, unit: 'lessons', done: 0 },
+};
+
+// How far along a topic is, or null if it has no target
+function progressOf(study) {
+  const t = study.target;
+  if (!t || !(t.total > 0)) return null;
+  const done = t.type === 'days' ? (study.log ?? []).length : t.done ?? 0;
+  return { done, total: t.total, unit: t.type === 'days' ? 'days' : t.unit || 'units' };
+}
+
 function StudyEditor({ study, onChange, onRemove }) {
+  const t = study.target;
+  const setTarget = (patch) => onChange({ target: { ...t, ...patch } });
+
   return (
-    <div className="flex items-center gap-1.5 py-2">
-      <TextField
-        value={study.icon}
-        onChange={icon => onChange({ icon })}
-        aria-label="Icon"
-        className="w-10 text-center text-base"
-      />
-      <TextField
-        value={study.label}
-        onChange={label => onChange({ label })}
-        aria-label="Topic"
-        className="flex-1"
-      />
-      <RemoveButton label={study.label} onClick={onRemove} />
+    <div className="space-y-2 py-2">
+      <div className="flex items-center gap-1.5">
+        <TextField
+          value={study.icon}
+          onChange={icon => onChange({ icon })}
+          aria-label="Icon"
+          className="w-10 text-center text-base"
+        />
+        <TextField
+          value={study.label}
+          onChange={label => onChange({ label })}
+          aria-label="Topic"
+          className="flex-1"
+        />
+        <RemoveButton label={study.label} onClick={onRemove} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 pl-[46px] text-xs text-ink-muted">
+        <span>Target</span>
+        <div className="flex rounded-md border border-line p-0.5" role="radiogroup" aria-label={`${study.label} target`}>
+          {TARGET_TYPES.map(type => {
+            const on = (t?.type ?? null) === type.id;
+            return (
+              <button
+                key={type.label}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onChange({ target: type.id ? (t?.type === type.id ? t : DEFAULT_TARGET[type.id]) : null })}
+                className={`rounded px-2 py-0.5 font-medium transition-colors ${on ? 'bg-accent text-on-accent' : 'hover:text-ink'}`}
+              >
+                {type.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {t?.type === 'days' && (
+          <>
+            <NumberField min={1} value={t.total} onChange={total => setTarget({ total })} aria-label="Target days" className="w-14 py-0.5 text-right text-xs" />
+            days
+          </>
+        )}
+        {t?.type === 'units' && (
+          <>
+            <NumberField min={0} value={t.done ?? 0} onChange={done => setTarget({ done })} aria-label="Done so far" className="w-12 py-0.5 text-right text-xs" />
+            of
+            <NumberField min={1} value={t.total} onChange={total => setTarget({ total })} aria-label="Target total" className="w-12 py-0.5 text-right text-xs" />
+            <TextField value={t.unit ?? ''} onChange={unit => setTarget({ unit })} aria-label="Unit name" placeholder="lessons" className="w-20 py-0.5 text-xs" />
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -31,29 +91,46 @@ function StudyView({ study, today, onChange }) {
   const log = study.log ?? [];
   const doneToday = log.includes(today);
   const streak = streakFrom(log, new Date(`${today}T12:00:00`));
+  const progress = progressOf(study);
+  const complete = progress && progress.done >= progress.total;
 
   const toggleToday = () =>
     onChange({ log: doneToday ? log.filter(d => d !== today) : [...log, today] });
+  const addUnit = () =>
+    onChange({ target: { ...study.target, done: (study.target.done ?? 0) + 1 } });
 
   return (
-    <div className="flex items-center gap-3 py-2">
+    <div className="flex items-start gap-3 py-2">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg">
         {study.icon}
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm text-ink">{study.label}</span>
-          <span className="shrink-0 text-xs font-semibold tabular-nums text-ink">{study.progress}%</span>
-        </div>
-        <ProgressSlider
-          value={study.progress}
-          onChange={progress => onChange({ progress })}
-          label={`${study.label} progress`}
-        />
+        <div className="truncate text-sm text-ink">{study.label}</div>
         <div className={`text-xs ${streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
           {streak > 0 ? copy.streak(streak) : copy.noStreak}
         </div>
+
+        {progress && (
+          <div className="mt-1.5">
+            <ProgressBar value={(progress.done / progress.total) * 100} color={complete ? 'storm' : 'ice'} />
+            <div className="mt-1 flex items-center gap-2 text-xs text-ink-muted">
+              <span className="tabular-nums">
+                {complete ? `${copy.targetDone} · ` : ''}{copy.count(progress.done, progress.total, progress.unit)}
+              </span>
+              {study.target.type === 'units' && !complete && (
+                <button
+                  type="button"
+                  onClick={addUnit}
+                  aria-label={`Add one ${progress.unit.replace(/s$/, '')} to ${study.label}`}
+                  className="rounded px-1.5 font-semibold text-accent transition-colors hover:bg-accent-soft"
+                >
+                  +1
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <button
@@ -61,7 +138,7 @@ function StudyView({ study, today, onChange }) {
         onClick={toggleToday}
         aria-pressed={doneToday}
         title={doneToday ? 'Logged for today (click to undo)' : 'Log that you studied today'}
-        className={`shrink-0 self-start rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
           doneToday
             ? 'bg-success text-on-accent'
             : 'border border-line-strong text-ink-muted hover:border-accent hover:text-accent'
@@ -97,7 +174,7 @@ export default function StudiesPanel() {
       </div>
 
       {editing && (
-        <AddButton onClick={() => add({ label: copy.newTopic, progress: 0, icon: '📚', log: [] })}>
+        <AddButton onClick={() => add({ label: copy.newTopic, icon: '📚', log: [], target: DEFAULT_TARGET.days })}>
           {copy.addTopic}
         </AddButton>
       )}

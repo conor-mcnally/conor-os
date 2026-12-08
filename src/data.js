@@ -84,11 +84,15 @@ export const TREASURY = {
 };
 
 // --- LEARNING ---
-// progress: 0–100. log: the days you studied ("2026-12-08"); the streak is worked out from it.
+// log: the days you studied ("2026-12-08"); the streak is worked out from it.
+// target (optional):
+//   { type: "days", total: 30 }                              logged days count towards it
+//   { type: "units", total: 12, unit: "chapters", done: 4 }  counted with a +1 button
+//   null                                                     just the streak
 export const STUDIES = [
-  { id: 1, label: "React",              progress: 61, icon: "⚡", log: [] },
-  { id: 2, label: "Investing",          progress: 33, icon: "📈", log: [] },
-  { id: 3, label: "Strength training",  progress: 18, icon: "⚔️", log: [] },
+  { id: 1, label: "React",             icon: "⚡", log: [], target: { type: "days", total: 30 } },
+  { id: 2, label: "Investing",         icon: "📈", log: [], target: { type: "units", total: 12, unit: "chapters", done: 4 } },
+  { id: 3, label: "Strength training", icon: "⚔️", log: [], target: null },
 ];
 
 // --- MOTTO ---

@@ -45,6 +45,8 @@ export const PLAIN = {
   noStreak:    'No streak yet',
   logToday:    'Log today',
   loggedToday: 'Done today',
+  count:       (done, total, unit) => `${done} of ${total} ${unit}`,
+  targetDone:  'Complete',
 };
 
 // The wording for the theme you've picked
