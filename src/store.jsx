@@ -35,6 +35,7 @@ export function defaultState(now = new Date()) {
     countdowns: seed.COUNTDOWNS,
     // Which sections the weekly review shows
     review:     { sections: { sleep: true, habits: true, health: true, money: true, mood: false, insights: true } },
+    glance:     { show: true },           // Today at a glance strip under the header
     moods:      [],                       // { date, score 1–5, note }, one per day
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
+import Glance from './components/Glance';
 import Footer from './components/Footer';
 import GarminDialog from './components/GarminDialog';
 import CalendarDialog from './components/CalendarDialog';
@@ -18,9 +19,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-page">
-      <div className="mx-auto grid min-h-screen max-w-[1600px] grid-rows-[auto_1fr_auto] gap-5 px-6 py-5">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col gap-5 px-6 py-5">
         <Header customising={customising} onCustomise={() => setCustomising(c => !c)} />
-        <Dashboard customising={customising} />
+        <Glance customising={customising} />
+        <div className="flex-1">
+          <Dashboard customising={customising} />
+        </div>
         <Footer />
       </div>
 

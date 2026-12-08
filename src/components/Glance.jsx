@@ -1,0 +1,157 @@
+import React from 'react';
+import { useCalendar } from '../calendar';
+import { useCopy } from '../copy';
+import { eventEmoji } from '../emoji';
+import { useGarmin } from '../garmin';
+import { fromServer, routineOn, startOfDay } from '../schedule';
+import { useStore } from '../store';
+import { dayIndex, useNow } from '../time';
+import { describe, round, useForecast } from '../weather';
+import { nextDate } from './CountdownsPanel';
+
+// "Today at a glance": one line under the header with what matters this
+// morning. Shown or hidden from Customise.
+
+const clock = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+function Chip({ emoji, children, title }) {
+  return (
+    <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-subtle px-3 py-1 text-sm text-ink" title={title}>
+      <span aria-hidden>{emoji}</span>
+      {children}
+    </span>
+  );
+}
+
+// Last night's sleep: Garmin's if it has it, otherwise what you typed in
+function SleepChip({ vitals }) {
+  const garmin = useGarmin();
+  const score = garmin.data?.sleepScore ?? vitals.sleep.score;
+  const hours = garmin.data?.sleepHours ?? (vitals.sleep.value > 0 ? vitals.sleep.value : null);
+  if (score == null && hours == null) return <Chip emoji="😴"><span className="text-ink-muted">No sleep score yet</span></Chip>;
+  return (
+    <Chip emoji="😴" title="Last night's sleep">
+      {score != null && <span className="font-semibold tabular-nums">{score}</span>}
+      {hours != null && <span className="text-ink-muted">{score != null ? '· ' : ''}{hours}h</span>}
+    </Chip>
+  );
+}
+
+function WeatherChip({ place }) {
+  const { data } = useForecast(place);
+  if (!place || !data) return null;
+  const now = describe(data.current.weather_code, data.current.is_day === 1);
+  return (
+    <Chip emoji={now.emoji} title={place.name}>
+      <span className="font-semibold tabular-nums">{round(data.current.temperature_2m)}°</span>
+      <span className="text-ink-muted">{now.text}</span>
+    </Chip>
+  );
+}
+
+// What's on now, or next, from your calendar and routine
+function NextChip({ routine, now }) {
+  const cal = useCalendar();
+  const today = startOfDay(now);
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const items = [
+    ...(cal.active ? fromServer(cal.events) : []).filter(e => !e.allDay && e.start < tomorrow && e.end > today),
+    ...routineOn(routine, today),
+  ].sort((a, b) => a.start - b.start);
+  const current = items.find(i => i.start <= now && now < i.end);
+  const next = items.find(i => i.start > now);
+  if (current) {
+    return <Chip emoji="📍" title="Happening now">{current.title} <span className="text-ink-muted">until {clock(current.end)}</span></Chip>;
+  }
+  if (next) {
+    return <Chip emoji="📅" title="Next up">{next.title} <span className="text-ink-muted">at {clock(next.start)}</span></Chip>;
+  }
+  return <Chip emoji="📅"><span className="text-ink-muted">Nothing else on today</span></Chip>;
+}
+
+function HabitsChip({ habits, now }) {
+  if (!habits.length) return null;
+  const day = dayIndex(now);
+  const left = habits.filter(h => !h.pips[day]);
+  const done = habits.length - left.length;
+  return (
+    <Chip emoji={left.length ? '✅' : '🎉'} title={left.length ? `Still to do: ${left.map(h => h.label).join(', ')}` : 'All done today'}>
+      <span className="font-semibold tabular-nums">{done}/{habits.length}</span>
+      <span className="text-ink-muted">habits{left.length && left.length <= 2 ? ` · ${left.map(h => h.label).join(', ')} left` : ''}</span>
+    </Chip>
+  );
+}
+
+function TasksChip({ quests }) {
+  const open = quests.filter(q => !q.done);
+  if (!open.length) return null;
+  const urgent = open.filter(q => q.priority === 'urgent');
+  return (
+    <Chip emoji={urgent.length ? '🔥' : '📝'} title={(urgent.length ? urgent : open).map(q => q.label).join(', ')}>
+      {urgent.length
+        ? <><span className="font-semibold tabular-nums">{urgent.length}</span> urgent {urgent.length === 1 ? 'task' : 'tasks'}</>
+        : <><span className="font-semibold tabular-nums">{open.length}</span> {open.length === 1 ? 'task' : 'tasks'} open</>}
+    </Chip>
+  );
+}
+
+function CountdownChip({ countdowns, now }) {
+  const today = startOfDay(now);
+  const soonest = countdowns
+    .map(c => ({ c, date: nextDate(c, today) }))
+    .filter(x => x.date && x.date >= today)
+    .map(x => ({ ...x, days: Math.round((x.date - today) / 86400000) }))
+    .sort((a, b) => a.days - b.days)[0];
+  if (!soonest) return null;
+  const { c, days } = soonest;
+  return (
+    <Chip emoji={(c.icon && c.icon.trim()) || eventEmoji(c.label)}>
+      {c.label} <span className="text-ink-muted">{days === 0 ? 'is today!' : `in ${days} ${days === 1 ? 'day' : 'days'}`}</span>
+    </Chip>
+  );
+}
+
+export default function Glance({ customising }) {
+  const { state, setState } = useStore();
+  const copy = useCopy();
+  const now = useNow(60 * 1000);
+  const show = state.glance?.show !== false;
+  const setShow = (value) => setState(s => ({ ...s, glance: { ...s.glance, show: value } }));
+
+  if (!show) {
+    return customising ? (
+      <button
+        type="button"
+        onClick={() => setShow(true)}
+        className="rounded-xl border-2 border-dashed border-line-strong py-2.5 text-sm font-medium text-ink-muted transition-colors hover:border-accent hover:text-accent"
+      >
+        + {copy.glance}
+      </button>
+    ) : null;
+  }
+
+  return (
+    <div
+      className={`relative flex animate-fade-in flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-[var(--card-shadow)] ${customising ? 'ring-2 ring-accent/40' : ''}`}
+      aria-label={copy.glance}
+    >
+      <SleepChip vitals={state.vitals} />
+      <WeatherChip place={state.weather?.place} />
+      <NextChip routine={state.schedule} now={now} />
+      <HabitsChip habits={state.habits} now={now} />
+      <TasksChip quests={state.quests} />
+      <CountdownChip countdowns={state.countdowns} now={now} />
+      {customising && (
+        <button
+          type="button"
+          onClick={() => setShow(false)}
+          aria-label={`Remove ${copy.glance}`}
+          title="Hide"
+          className="ml-auto flex size-7 items-center justify-center rounded-md text-ink-muted hover:bg-danger-soft hover:text-danger"
+        >
+          ×
+        </button>
+      )}
+    </div>
+  );
+}

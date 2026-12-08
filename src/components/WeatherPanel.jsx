@@ -1,60 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useSection } from '../store';
+import { describe, round, searchPlaces, useForecast } from '../weather';
 import { ErrorText, FORM_FIELD, Panel, PRIMARY_BUTTON, SECONDARY_BUTTON } from './ui';
 
-// Weather from Open-Meteo (open-meteo.com): free, no account or key. Only the
-// place you choose is sent to it. Refreshes every 30 minutes.
-
-const REFRESH_MS = 30 * 60 * 1000;
-
-// WMO weather codes → [emoji by day, emoji by night, description]
-const CODES = {
-  0: ['☀️', '🌙', 'Clear'],
-  1: ['🌤️', '🌙', 'Mostly clear'],
-  2: ['⛅', '☁️', 'Partly cloudy'],
-  3: ['☁️', '☁️', 'Overcast'],
-  45: ['🌫️', '🌫️', 'Fog'], 48: ['🌫️', '🌫️', 'Freezing fog'],
-  51: ['🌦️', '🌧️', 'Light drizzle'], 53: ['🌦️', '🌧️', 'Drizzle'], 55: ['🌧️', '🌧️', 'Heavy drizzle'],
-  56: ['🌧️', '🌧️', 'Freezing drizzle'], 57: ['🌧️', '🌧️', 'Freezing drizzle'],
-  61: ['🌦️', '🌧️', 'Light rain'], 63: ['🌧️', '🌧️', 'Rain'], 65: ['🌧️', '🌧️', 'Heavy rain'],
-  66: ['🌧️', '🌧️', 'Freezing rain'], 67: ['🌧️', '🌧️', 'Freezing rain'],
-  71: ['🌨️', '🌨️', 'Light snow'], 73: ['🌨️', '🌨️', 'Snow'], 75: ['❄️', '❄️', 'Heavy snow'], 77: ['🌨️', '🌨️', 'Snow grains'],
-  80: ['🌦️', '🌧️', 'Showers'], 81: ['🌧️', '🌧️', 'Showers'], 82: ['⛈️', '⛈️', 'Heavy showers'],
-  85: ['🌨️', '🌨️', 'Snow showers'], 86: ['🌨️', '🌨️', 'Snow showers'],
-  95: ['⛈️', '⛈️', 'Thunderstorm'], 96: ['⛈️', '⛈️', 'Thunderstorm, hail'], 99: ['⛈️', '⛈️', 'Thunderstorm, hail'],
-};
-export const describe = (code, isDay = true) => {
-  const [day, night, text] = CODES[code] ?? ['🌡️', '🌡️', 'Unknown'];
-  return { emoji: isDay ? day : night, text };
-};
-
-const round = (n) => Math.round(n);
-
-async function fetchForecast({ lat, lon }) {
-  const params = new URLSearchParams({
-    latitude: lat, longitude: lon, timezone: 'auto', forecast_days: '4',
-    current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',
-    hourly: 'temperature_2m,precipitation_probability,weather_code,is_day',
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-  });
-  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
-  if (!res.ok) throw new Error(`Weather service error (${res.status})`);
-  return res.json();
-}
-
-async function searchPlaces(name) {
-  const params = new URLSearchParams({ name, count: '6', language: 'en', format: 'json' });
-  const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
-  if (!res.ok) throw new Error(`Place search error (${res.status})`);
-  const data = await res.json();
-  return (data.results ?? []).map(r => ({
-    name: r.name,
-    detail: [r.admin1, r.country].filter(Boolean).join(', '),
-    lat: r.latitude,
-    lon: r.longitude,
-  }));
-}
+// The Weather module. Fetching lives in src/weather.js.
 
 // ── Choosing a place ────────────────────────────────────────
 
@@ -204,30 +154,11 @@ function Forecast({ data, place }) {
 export default function WeatherPanel() {
   const [weather, setWeather] = useSection('weather');
   const [editing, setEditing] = useState(false);
-  const [forecast, setForecast] = useState({ data: null, error: null, loading: false });
+  const forecast = useForecast(weather?.place ?? null);
   const copy = useCopy();
   const place = weather?.place ?? null;
 
-  const load = useCallback(async () => {
-    if (!place) return;
-    setForecast(f => ({ ...f, loading: true }));
-    try {
-      setForecast({ data: await fetchForecast(place), error: null, loading: false });
-    } catch (err) {
-      setForecast(f => ({ ...f, error: "Couldn't load the weather. Check your connection.", loading: false }));
-    }
-  }, [place]);
-
-  useEffect(() => {
-    if (!place) return undefined;
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
-  }, [place, load]);
-
-  const pick = (p) => { setWeather(w => ({ ...w, place: p })); setForecast({ data: null, error: null, loading: false }); setEditing(false); };
+  const pick = (p) => { setWeather(w => ({ ...w, place: p })); setEditing(false); };
 
   return (
     <Panel title={copy.weather} delay={0.02} editing={editing} onToggleEdit={place ? () => setEditing(e => !e) : undefined}>
@@ -241,7 +172,7 @@ export default function WeatherPanel() {
       ) : forecast.error ? (
         <div className="space-y-2">
           <ErrorText>{forecast.error}</ErrorText>
-          <button type="button" onClick={load} className={SECONDARY_BUTTON}>Try again</button>
+          <button type="button" onClick={forecast.reload} className={SECONDARY_BUTTON}>Try again</button>
         </div>
       ) : (
         <p className="text-sm text-ink-muted">Loading the forecast…</p>

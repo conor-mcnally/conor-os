@@ -39,6 +39,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
   - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
+- **Today at a glance**: a strip under the header with last night's sleep, the weather, what's on now or next, habits done today, urgent tasks and your nearest countdown. Hide it or bring it back in Customise.
 - **Weather**: pick your town (or use your location) the first time; it shows now, the next 12 hours and 3 days, from [Open-Meteo](https://open-meteo.com) (free, no account; only the place is sent). Edit changes the place.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
 - **Mood** (optional module, add it with Customise): tap a face for how you feel today, with an optional note; shows the last 7 days and the week's average.
@@ -90,9 +91,11 @@ src/
   modules.js               ← the list of modules (panels)
   emoji.js                 ← picks an emoji for a habit from its name
   review.js                ← weekly review maths and insights
+  weather.js               ← Open-Meteo forecast, shared and cached
   habits.js                ← which days each habit was done
   components/
     Dashboard.jsx          ← the module columns and Customise mode
+    Glance.jsx             ← Today at a glance strip
     ui.jsx                 ← shared Panel, ProgressBar, form fields
     Header.jsx             ← live clock + title
     WeatherPanel.jsx       ← forecast (Open-Meteo)

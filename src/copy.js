@@ -29,6 +29,7 @@ export const PLAIN = {
   countdowns:  'Countdowns',
   mood:        'Mood',
   review:      'Weekly review',
+  glance:      'Today at a glance',
   newCountdown:'New countdown',
 
   tasks:       'Tasks',

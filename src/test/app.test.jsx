@@ -78,3 +78,19 @@ test('mood: add the module, pick a mood, add a note, change it', () => {
   expect(saved().moods).toEqual([{ date: '2026-12-09', score: 5, note: 'slept well' }]);
   expect(mood().textContent).toContain('Week: 😄 5.0');
 });
+
+test('today at a glance: shows the day, hides and comes back in Customise', () => {
+  const strip = () => container.querySelector('[aria-label="Today at a glance"]');
+  const text = strip().textContent;
+  expect(text).toContain('😴7.2h');                                             // typed-in sleep from the starting data
+  expect(text).toContain('📍Deep work until 12:00');                            // 10:00 on a Wednesday
+  expect(text).toContain('4/5habits · Study left');
+  expect(text).toContain('2 urgent tasks');
+  expect(text).toMatch(/Christmas in 16 days/);
+  act(() => button(container.querySelector('header'), 'Customise').click());
+  act(() => button(container, 'Remove Today at a glance').click());
+  expect(strip()).toBeNull();
+  expect(saved().glance.show).toBe(false);
+  act(() => [...container.querySelectorAll('button')].find(b => b.textContent === '+ Today at a glance').click());
+  expect(strip()).not.toBeNull();
+});
