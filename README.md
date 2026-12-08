@@ -29,6 +29,7 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 - **Daily actions** work straight away:
   - tick tasks
   - tap **Log today** on a habit (or click a past day's dot if you forgot); habits show a streak too
+  - habits get an emoji picked from their name (e.g. Morning run → 🏃); choose your own in Edit, or leave it empty for the automatic one
   - type a new task and press Enter
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
@@ -76,6 +77,7 @@ src/
   App.js                   ← page frame (header, dashboard, footer)
   layout.js                ← which modules show where; move / add / remove
   modules.js               ← the list of modules (panels)
+  emoji.js                 ← picks an emoji for a habit from its name
   components/
     Dashboard.js           ← the module columns and Customise mode
     ui.js                  ← shared Panel, ProgressBar, form fields

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCopy } from '../copy';
+import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
 import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
@@ -76,6 +77,15 @@ export default function HabitsPanel() {
           if (editing) {
             return (
               <div key={habit.id} className="flex items-center gap-1.5">
+                {/* Emoji: leave empty to pick one from the name */}
+                <TextField
+                  value={habit.icon ?? ''}
+                  onChange={icon => update(habit.id, { icon })}
+                  aria-label="Emoji"
+                  title="Emoji (leave empty to pick one from the name)"
+                  placeholder={emojiFor(habit.label)}
+                  className="w-10 text-center text-base"
+                />
                 <TextField
                   value={habit.label}
                   onChange={label => update(habit.id, { label })}
@@ -92,8 +102,11 @@ export default function HabitsPanel() {
           const streak = streakFrom(doneDays(habit, week, archive), now);
           return (
             <div key={habit.id} className="py-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+              <div className="flex items-start gap-2.5">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg" aria-hidden>
+                  {habitEmoji(habit)}
+                </div>
+                <div className="min-w-0 flex-1">
                   <div className="truncate text-sm text-ink">{habit.label}</div>
                   <div className={`text-xs ${streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
                     {streak > 0 ? copy.streak(streak) : copy.noStreak}
@@ -107,7 +120,7 @@ export default function HabitsPanel() {
                   title={habit.pips[today] ? 'Done today (click to undo)' : `Mark ${habit.label} as done today`}
                 />
               </div>
-              <div className="mt-1.5 flex gap-1">
+              <div className="mt-1.5 flex gap-1 pl-[46px]">
                 {habit.pips.map((on, day) => (
                   <DayDot
                     key={DAYS[day]}
