@@ -17,6 +17,26 @@ export const weekKey = d =>
 export const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 export const isMonthKey = s => typeof s === 'string' && /^\d{4}-\d{2}$/.test(s);
 
+// The `n` days before `date`, newest first: yesterday, the day before, …
+export function daysBefore(date, n) {
+  return Array.from({ length: n }, (_, i) =>
+    dateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1 - i)));
+}
+
+// Consecutive logged days up to today. If today isn't logged yet the streak
+// still counts up to yesterday: it only breaks after a whole day is missed.
+export function streakFrom(loggedDays, today = new Date()) {
+  const logged = new Set(loggedDays);
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (!logged.has(dateKey(day))) day.setDate(day.getDate() - 1);
+  let count = 0;
+  while (logged.has(dateKey(day))) {
+    count += 1;
+    day.setDate(day.getDate() - 1);
+  }
+  return count;
+}
+
 // "2026-12" → "December 2026"
 export function monthLabel(key) {
   if (!isMonthKey(key)) return key;

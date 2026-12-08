@@ -58,6 +58,59 @@ export function ProgressBar({ value, color = 'ice', className = '' }) {
   );
 }
 
+// Progress bar you set directly: click or drag along it (5% steps), or focus
+// it and use the arrow keys / Home / End.
+export function ProgressSlider({ value, onChange, color = 'ice', label, className = '' }) {
+  const track = useRef(null);
+  const pct = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+
+  const fromPointer = (e) => {
+    const box = track.current.getBoundingClientRect();
+    const raw = box.width > 0 ? ((e.clientX - box.left) / box.width) * 100 : pct;
+    const next = Math.max(0, Math.min(100, Math.round(raw / 5) * 5));
+    if (next !== pct) onChange(next);
+  };
+
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    let next = null;
+    if (step) next = pct + step;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = 100;
+    if (next === null) return;
+    e.preventDefault();
+    next = Math.max(0, Math.min(100, next));
+    if (next !== pct) onChange(next);
+  };
+
+  return (
+    <div
+      ref={track}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-valuetext={`${pct}%`}
+      title="Click or drag to set progress"
+      onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); fromPointer(e); }}
+      onPointerMove={e => { if (e.buttons === 1) fromPointer(e); }}
+      onKeyDown={onKeyDown}
+      className={`group relative cursor-pointer touch-none py-1.5 outline-none ${className}`}
+    >
+      <div className="h-2 rounded-full bg-subtle group-hover:bg-line group-focus-visible:ring-2 group-focus-visible:ring-accent/40">
+        <div className={`h-full rounded-full ${FILL[color] ?? FILL.ice}`} style={{ width: `${pct}%` }} />
+      </div>
+      {/* Handle: shows on hover / focus */}
+      <div
+        className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        style={{ left: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
 export function ColorSwatch({ color, onClick }) {
   const name = COLOR_NAMES[color] ?? color;
   return (

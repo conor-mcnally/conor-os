@@ -43,6 +43,8 @@ export const PLAIN = {
   newTopic:    'New topic',
   streak:      (days) => `${days}-day streak`,
   noStreak:    'No streak yet',
+  logToday:    'Log today',
+  loggedToday: 'Done today',
 };
 
 // The wording for the theme you've picked

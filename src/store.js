@@ -10,10 +10,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
-import { dateKey, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
+import { dateKey, daysBefore, isMonthKey, monthKey, romanToTime, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 5;
+const VERSION = 6;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -156,7 +156,10 @@ function migrate(state) {
     schedule: retext(schedule, RETEXT.schedule),
     quests: retext(state.quests, RETEXT.quests),
     campaigns: retext(state.campaigns, RETEXT.campaigns),
-    studies: retext(state.studies, RETEXT.studies),
+    // v5 → v6: a typed-in `streak` number became a log of days studied. An
+    // existing streak is kept as that many days logged up to yesterday.
+    studies: retext(state.studies, RETEXT.studies).map(({ streak, ...study }) =>
+      Array.isArray(study.log) ? study : { ...study, log: daysBefore(new Date(), Math.max(0, streak || 0)) }),
     treasury,
     vitals,
     archive,

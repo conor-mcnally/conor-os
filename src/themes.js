@@ -42,6 +42,8 @@ export const THEMES = [
       newTopic:    'New study',
       streak:      (days) => `${days}-day vigil`,
       noStreak:    'No vigil kept',
+      logToday:    'Keep vigil',
+      loggedToday: 'Vigil kept',
     },
   },
   { id: 'paper', name: 'Paper' },
@@ -82,6 +84,8 @@ export const THEMES = [
       newTopic:    'new_topic',
       streak:      (days) => `streak=${days}d`,
       noStreak:    'streak=0',
+      logToday:    'log',
+      loggedToday: 'logged',
     },
   },
   {
@@ -120,6 +124,8 @@ export const THEMES = [
       newTopic:    'New simulation',
       streak:      (days) => `${days}-day run`,
       noStreak:    'No active run',
+      logToday:    'Log session',
+      loggedToday: 'Logged',
     },
   },
 ];

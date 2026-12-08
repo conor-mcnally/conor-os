@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
-import { AddButton, BAR_COLORS, ColorSwatch, NumberField, Panel, ProgressBar, RemoveButton, TextField } from './ui';
+import { AddButton, BAR_COLORS, ColorSwatch, Panel, ProgressSlider, RemoveButton, TextField } from './ui';
 
 export default function CampaignsPanel() {
   const [campaigns, { add, update, remove }] = useList('campaigns');
@@ -13,7 +13,7 @@ export default function CampaignsPanel() {
 
   return (
     <Panel title={copy.goals} delay={0.25} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
-      <div className="space-y-3.5">
+      <div className="space-y-2.5">
         {campaigns.map(c => (
           <div key={c.id}>
             {editing ? (
@@ -24,25 +24,22 @@ export default function CampaignsPanel() {
                   aria-label="Goal"
                   className="flex-1"
                 />
-                <NumberField
-                  min={0}
-                  max={100}
-                  value={c.progress}
-                  onChange={progress => update(c.id, { progress })}
-                  aria-label="Progress percent"
-                  className="w-12 text-right"
-                />
-                <span className="text-sm text-ink-muted">%</span>
                 <ColorSwatch color={c.color} onClick={() => cycleColor(c)} />
                 <RemoveButton label={c.label} onClick={() => remove(c.id)} />
               </div>
             ) : (
-              <div className="mb-1.5 flex justify-between gap-2 text-sm">
+              <div className="flex justify-between gap-2 text-sm">
                 <span className="text-ink">{c.label}</span>
                 <span className="font-semibold tabular-nums text-ink">{c.progress}%</span>
               </div>
             )}
-            <ProgressBar value={c.progress} color={c.color} />
+            {/* Click or drag the bar to set progress */}
+            <ProgressSlider
+              value={c.progress}
+              color={c.color}
+              onChange={progress => update(c.id, { progress })}
+              label={`${c.label} progress`}
+            />
           </div>
         ))}
       </div>
