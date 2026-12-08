@@ -2,12 +2,12 @@
 // in any column are hidden (their data is kept, so adding one back restores
 // it). Pure functions, no components, so the store can use them too.
 
-export const MODULE_IDS = ['habits', 'health', 'schedule', 'tasks', 'goals', 'money', 'learning'];
+export const MODULE_IDS = ['habits', 'health', 'schedule', 'tasks', 'goals', 'money'];
 
 export const DEFAULT_LAYOUT = [
   ['habits', 'health'],
   ['schedule', 'tasks'],
-  ['goals', 'money', 'learning'],
+  ['goals', 'money'],
 ];
 
 // How wide each column is relative to the others

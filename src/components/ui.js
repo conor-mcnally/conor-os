@@ -328,7 +328,7 @@ export function Modal({ open, onClose, title, id, className = 'max-w-sm', childr
 }
 
 // "Log today" pill: outlined until pressed, then green with a ✓.
-// Used by Habits and Learning so both feel the same.
+// Used by Habits (one shared look for "done today").
 export function LogButton({ done, onClick, label, doneLabel, title }) {
   return (
     <button

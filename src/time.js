@@ -23,12 +23,6 @@ export function addDays(key, n) {
   return dateKey(new Date(y, m - 1, d + n));
 }
 
-// The `n` days before `date`, newest first: yesterday, the day before, …
-export function daysBefore(date, n) {
-  return Array.from({ length: n }, (_, i) =>
-    dateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1 - i)));
-}
-
 // Consecutive logged days up to today. If today isn't logged yet the streak
 // still counts up to yesterday: it only breaks after a whole day is missed.
 export function streakFrom(loggedDays, today = new Date()) {

@@ -11,10 +11,10 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT } from './layout';
-import { dateKey, daysBefore, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
+import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'conor-os';
-const VERSION = 9;
+const VERSION = 10;
 
 const EMPTY_ARCHIVE = { habits: [], treasury: [], vitals: [] };
 
@@ -30,7 +30,6 @@ export function defaultState(now = new Date()) {
     quests:     seed.QUESTS,
     campaigns:  seed.CAMPAIGNS,
     treasury:   seed.TREASURY,
-    studies:    seed.STUDIES,
     motto:      seed.MOTTO,
     theme:      'light',
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)
@@ -73,11 +72,6 @@ const RETEXT = {
     2: { label: ['Conquer the half-marathon', 'Run a half-marathon'] },
     3: { label: ['Launch the side venture', 'Launch the side project'] },
     4: { label: ['Master the arcane React arts', 'Get good at React'] },
-  },
-  studies: {
-    1: { label: ['React mastery', 'React'] },
-    2: { label: ['Market divination', 'Investing'] },
-    3: { label: ['Strength doctrine', 'Strength training'] },
   },
   expenses: {
     1: { label: ['Keep & lodging', 'Rent'] },
@@ -172,15 +166,6 @@ function migrate(state) {
     schedule: withEndsAndDays(retext(schedule, RETEXT.schedule)),
     quests: retext(state.quests, RETEXT.quests),
     campaigns: retext(state.campaigns, RETEXT.campaigns),
-    // v5 → v6: a typed-in `streak` number became a log of days studied. An
-    // existing streak is kept as that many days logged up to yesterday.
-    // v6 → v7: the free-floating `progress` % became an optional target:
-    // { type: 'days', total } or { type: 'units', total, unit, done }.
-    studies: retext(state.studies, RETEXT.studies).map(({ streak, progress, ...study }) => ({
-      ...study,
-      log: Array.isArray(study.log) ? study.log : daysBefore(new Date(), Math.max(0, streak || 0)),
-      target: study.target === undefined ? null : study.target,
-    })),
     treasury,
     vitals,
     archive,
@@ -202,6 +187,11 @@ function withDefaults(data) {
   const state = defaultState();
   for (const key of SECTIONS) {
     if (data && data[key] !== undefined) state[key] = data[key];
+  }
+  // v9 → v10: the Learning module was removed. Its topics are kept in the
+  // archive (so they're still in exports) rather than thrown away.
+  if (data && Array.isArray(data.studies) && data.studies.length && !state.archive?.learning) {
+    state.archive = { ...state.archive, learning: data.studies };
   }
   return migrate(state);
 }

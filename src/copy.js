@@ -40,15 +40,8 @@ export const PLAIN = {
   left:        'Left this month',
   leftNote:    "Money in so far minus this month's expenses",
 
-  learning:    'Learning',
-  addTopic:    'Add topic',
-  newTopic:    'New topic',
   streak:      (days) => `${days}-day streak`,
   noStreak:    'No streak yet',
-  logToday:    'Log today',
-  loggedToday: 'Done today',
-  count:       (done, total, unit) => `${done} of ${total} ${unit}`,
-  targetDone:  'Complete',
 };
 
 // The wording for the theme you've picked
