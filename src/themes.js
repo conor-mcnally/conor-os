@@ -49,6 +49,9 @@ export const THEMES = [
     },
   },
   { id: 'paper', name: 'Paper' },
+  { id: 'mocha', name: 'Mocha' },
+  { id: 'sage',  name: 'Sage' },
+  { id: 'rose',  name: 'Rose' },
   {
     id: 'terminal',
     name: 'Terminal',

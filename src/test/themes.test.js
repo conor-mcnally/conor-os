@@ -1,0 +1,29 @@
+// @vitest-environment node
+// Every theme defines every colour, and its text meets WCAG contrast (4.5:1)
+import fs from 'node:fs';
+import { THEMES } from '../themes';
+
+const css = fs.readFileSync(new URL('../themes.css', import.meta.url), 'utf8');
+const NEEDED = ['page', 'surface', 'subtle', 'line', 'line-strong', 'ink', 'ink-muted', 'ink-faint', 'accent', 'accent-soft',
+  'on-accent', 'success', 'success-soft', 'warn', 'warn-soft', 'danger', 'danger-soft',
+  'bar-ice', 'bar-fire', 'bar-void', 'bar-storm', 'bar-gold'];
+
+function colours(id) {
+  const block = new RegExp(`\\[data-theme="${id}"\\]\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(\d+) (\d+) (\d+);/g)].map(m => [m[1], [m[2], m[3], m[4]].map(Number)]));
+}
+const luminance = (rgb) => {
+  const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+const PAIRS = [['ink', 'surface'], ['ink-muted', 'surface'], ['ink-faint', 'surface'], ['ink-muted', 'subtle'], ['ink-faint', 'subtle'],
+  ['accent', 'surface'], ['on-accent', 'accent'], ['success', 'surface'], ['warn', 'surface'], ['danger', 'surface'],
+  ['success', 'success-soft'], ['warn', 'warn-soft'], ['danger', 'danger-soft'], ['accent', 'accent-soft']];
+
+describe.each(THEMES.filter(t => t.id !== 'system').map(t => [t.name, t.id]))('%s theme', (_, id) => {
+  const c = colours(id);
+  test('defines every colour', () => expect(NEEDED.filter(k => !c[k])).toEqual([]));
+  test.each(PAIRS)('%s on %s is readable', (fg, bg) => expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5));
+});
