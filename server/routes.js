@@ -11,6 +11,13 @@
 //   POST /garmin/logout    forget the saved Garmin login
 //   POST /garmin/sync      run garmin/sync.py once and wait for it
 //
+//   GET  /state                    your dashboard data (~/.conor-os/data.json)
+//   POST /state                    { version, savedAt, data } save it (then back up if due)
+//   GET  /backup/status            backup settings and the latest backups
+//   POST /backup/settings          { folder?, frequency?, keep? }
+//   POST /backup/now               back up straight away
+//   GET  /backup/file?name=…       one backup's contents (for restoring)
+//
 //   GET  /calendar/status              connected calendars (names and colours only)
 //   GET  /calendar/events?day=…&days=N events from that day for N days (1–42), every chosen calendar
 //   POST /calendar/apple               { email, password } connect iCloud
@@ -27,6 +34,8 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const calendar = require('./calendar');
+const state = require('./state');
+const backups = require('./backups');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
@@ -42,7 +51,7 @@ function guard(req, res) {
     res.status(403).json({ error: 'This is only available on this computer' });
     return false;
   }
-  if (req.method === 'POST' && req.get('X-Requested-With') !== 'conor-os') {
+  if (req.method !== 'GET' && req.get('X-Requested-With') !== 'conor-os') {
     res.status(400).json({ error: 'Bad request' });
     return false;
   }
@@ -113,6 +122,58 @@ async function reply(res, fn) {
 }
 
 module.exports = function (app) {
+  // Back up when the server starts, if one's due
+  try { backups.backup(); } catch (err) { console.error('Backup failed:', err.message); }
+
+  // ── Your data ─────────────────────────────────────────────
+  app.get('/state', (req, res) => {
+    if (!guard(req, res)) return;
+    const saved = state.readState();
+    res.set('Cache-Control', 'no-store');
+    if (!saved) return res.status(404).json({ error: 'Nothing saved yet' });
+    res.json(saved);
+  });
+
+  app.post('/state', async (req, res) => {
+    if (!guard(req, res)) return;
+    let body;
+    try { body = await readJsonBody(req, 50 * 1024 * 1024); } catch (err) { return res.status(400).json({ error: err.message }); }
+    try {
+      const saved = state.writeState(body);
+      res.json({ ok: true, savedAt: saved.savedAt });
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    try { backups.backup(); } catch (err) { console.error('Backup failed:', err.message); }
+  });
+
+  // ── Backups ───────────────────────────────────────────────
+  app.get('/backup/status', (req, res) => {
+    if (guard(req, res)) reply(res, () => backups.status());
+  });
+
+  app.post('/backup/settings', (req, res) => {
+    if (guard(req, res)) reply(res, async () => { backups.saveConfig(await readJsonBody(req)); return backups.status(); });
+  });
+
+  app.post('/backup/now', (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.json({ ...backups.backup({ force: true }), status: backups.status() });
+    } catch (err) {
+      res.status(500).json({ error: `Backup failed: ${err.message}`, status: backups.status() });
+    }
+  });
+
+  app.get('/backup/file', (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.set('Cache-Control', 'no-store').type('application/json').send(backups.readBackup(req.query.name));
+    } catch (err) {
+      res.status(404).json({ error: err.message });
+    }
+  });
+
   // ── Calendars ─────────────────────────────────────────────
   app.get('/calendar/status', (req, res) => {
     if (guard(req, res)) reply(res, () => calendar.status());

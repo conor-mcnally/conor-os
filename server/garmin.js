@@ -20,17 +20,40 @@ const homeLabel = (name) => (PLATFORM === 'windows' ? `%USERPROFILE%\\${name}` :
 
 // ── Paths ───────────────────────────────────────────────────
 
+const { DATA_DIR } = require('./paths');
+
 const ROOT = path.join(__dirname, '..');
-const GARMIN_DIR = path.join(ROOT, 'garmin');
+const SCRIPT = path.join(ROOT, 'garmin', 'sync.py');
+const REQUIREMENTS = path.join(ROOT, 'garmin', 'requirements.txt');
+
+// Your Garmin data and the Python helper live in the shared data folder
+// (~/.conor-os/garmin), so the browser dashboard and the desktop app share them
+const GARMIN_DIR = path.join(DATA_DIR, 'garmin');
 const GARMIN_FILE = path.join(GARMIN_DIR, 'garmin.json');
 const HISTORY_FILE = path.join(GARMIN_DIR, 'history.json');
 const VENV = path.join(GARMIN_DIR, '.venv');
-const SCRIPT = path.join(GARMIN_DIR, 'sync.py');
-const REQUIREMENTS = path.join(GARMIN_DIR, 'requirements.txt');
+
 // The Python environment keeps its programs in Scripts\ on Windows, bin/ elsewhere
-const PYTHON = PLATFORM === 'windows'
-  ? path.join(VENV, 'Scripts', 'python.exe')
-  : path.join(VENV, 'bin', 'python');
+const venvPython = (venv) => (PLATFORM === 'windows'
+  ? path.join(venv, 'Scripts', 'python.exe')
+  : path.join(venv, 'bin', 'python'));
+const NEW_PYTHON = venvPython(VENV);
+// Installs made before the data folder existed live in the project's garmin/
+// folder; keep using one of those rather than making you reinstall
+const OLD_PYTHON = venvPython(path.join(ROOT, 'garmin', '.venv'));
+const pythonPath = () => (fs.existsSync(NEW_PYTHON) || !fs.existsSync(OLD_PYTHON) ? NEW_PYTHON : OLD_PYTHON);
+
+// Move synced data from the project's garmin/ folder into the data folder (once)
+for (const name of ['garmin.json', 'history.json']) {
+  const from = path.join(ROOT, 'garmin', name);
+  const to = path.join(GARMIN_DIR, name);
+  try {
+    if (fs.existsSync(from) && !fs.existsSync(to)) {
+      fs.mkdirSync(GARMIN_DIR, { recursive: true, mode: 0o700 });
+      fs.copyFileSync(from, to);
+    }
+  } catch { /* leave it; the next sync writes a fresh one */ }
+}
 
 const TOKEN_DIR = process.env.GARMINTOKENS
   ? process.env.GARMINTOKENS.replace(/^~/, os.homedir())
@@ -38,7 +61,7 @@ const TOKEN_DIR = process.env.GARMINTOKENS
 const TOKEN_FILE = path.join(TOKEN_DIR, 'garmin_tokens.json');
 const TOKEN_LABEL = process.env.GARMINTOKENS || homeLabel('.garminconnect');
 
-const isInstalled = () => fs.existsSync(PYTHON);
+const isInstalled = () => fs.existsSync(pythonPath());
 const isConnected = () => fs.existsSync(TOKEN_FILE);
 
 // ── Finding Python ──────────────────────────────────────────
@@ -106,6 +129,7 @@ function install(log = () => {}) {
       const python = await findPython();
       log(`Using ${python.cmd} ${python.args.join(' ')} (Python ${python.version}) on ${PLATFORM_NAME}`);
       try {
+        fs.mkdirSync(GARMIN_DIR, { recursive: true, mode: 0o700 });
         await run(python.cmd, [...python.args, '-m', 'venv', VENV], 2 * 60 * 1000);
       } catch (err) {
         const linuxHint = PLATFORM === 'linux' && /ensurepip|venv/.test(err.stderr)
@@ -115,7 +139,7 @@ function install(log = () => {}) {
       }
       log('Installing the Garmin library…');
       try {
-        await run(PYTHON, ['-m', 'pip', 'install', '-q', '-r', REQUIREMENTS], 5 * 60 * 1000);
+        await run(NEW_PYTHON, ['-m', 'pip', 'install', '-q', '-r', REQUIREMENTS], 5 * 60 * 1000);
       } catch (err) {
         throw new Error(`Couldn't install the Garmin library: ${(err.stderr || err.message).trim()}`);
       }
@@ -131,7 +155,7 @@ function install(log = () => {}) {
 // Passwords travel on stdin, never in arguments.
 function runScript(args, input, timeoutMs = 90 * 1000) {
   return new Promise(resolve => {
-    const child = spawn(PYTHON, [SCRIPT, ...args], { cwd: ROOT, windowsHide: true });
+    const child = spawn(pythonPath(), [SCRIPT, ...args], { cwd: ROOT, windowsHide: true, env: { ...process.env, CONOR_OS_DIR: DATA_DIR } });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill(), timeoutMs);
@@ -145,7 +169,7 @@ function runScript(args, input, timeoutMs = 90 * 1000) {
 
 module.exports = {
   PLATFORM, PLATFORM_NAME, homeLabel,
-  ROOT, GARMIN_FILE, HISTORY_FILE, PYTHON, SCRIPT, TOKEN_FILE, TOKEN_LABEL,
+  ROOT, GARMIN_FILE, HISTORY_FILE, pythonPath, DATA_DIR, SCRIPT, TOKEN_FILE, TOKEN_LABEL,
   isInstalled, isConnected, isInstalling: () => Boolean(installing),
   findPython, install, runScript,
 };

@@ -30,8 +30,10 @@ from garminconnect import (
 )
 
 TOKENS = os.path.expanduser(os.getenv("GARMINTOKENS", "~/.garminconnect"))
-OUT = Path(__file__).resolve().parent / "garmin.json"           # today
-HISTORY = Path(__file__).resolve().parent / "history.json"     # every day synced, for the weekly review
+# Data goes in the shared data folder (~/.conor-os/garmin), next to the dashboard's own
+DATA = Path(os.path.expanduser(os.getenv("CONOR_OS_DIR", "~/.conor-os"))) / "garmin"
+OUT = DATA / "garmin.json"           # today
+HISTORY = DATA / "history.json"      # every day synced, for the weekly review
 HISTORY_DAYS = 28        # fill in days Garmin already has, this far back…
 BACKFILL_PER_SYNC = 8    # …a few at a time, to go easy on Garmin
 MIN_INTERVAL = 5  # minutes; Garmin rate-limits aggressive polling
@@ -177,6 +179,7 @@ def fetch(api: Garmin, day: str) -> dict:
 
 def _write_json(path: Path, data) -> None:
     # Write to a temp file then rename, so the dashboard never reads half a file
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2) + "\n")
     os.replace(tmp, path)

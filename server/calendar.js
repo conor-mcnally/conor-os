@@ -18,7 +18,9 @@ const icalModule = require('ical.js');
 
 const ICAL = icalModule.default || icalModule;
 
-const CONFIG_DIR = path.join(os.homedir(), '.conor-os');
+const { DATA_DIR, display } = require('./paths');
+
+const CONFIG_DIR = DATA_DIR;
 const CONFIG_FILE = path.join(CONFIG_DIR, 'calendar.json');
 const ICLOUD_URL = 'https://caldav.icloud.com';
 const CACHE_MS = 3 * 60 * 1000;
@@ -49,7 +51,7 @@ function writeConfig(config) {
 const idFor = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 12);
 
 // Where details are saved, written the way people on this system expect
-const SAVED_IN = process.platform === 'win32' ? '%USERPROFILE%\\.conor-os' : '~/.conor-os';
+const SAVED_IN = display(DATA_DIR);
 
 // What the browser is allowed to see: names, colours and choices, no secrets
 function status() {

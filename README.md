@@ -58,7 +58,9 @@ Everything is edited on the dashboard itself and saved in your browser automatic
 - **Health:** logged values reset to 0 at midnight, and targets are kept.
 - **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.
 
-Data is saved per browser (localStorage), so Chrome and Safari each have their own copy. Use Export/Import to move it between them.
+**Where your data lives:** a file on this computer, `~/.conor-os/data.json` (`%USERPROFILE%\.conor-os` on Windows), through the local server. Every browser and the desktop app share it. The browser keeps a copy too, so the theme applies instantly; whichever copy is newer wins, and real data always beats untouched starting data. The same folder holds calendar connections and Garmin history (`garmin/`).
+
+**Backups:** in the footer. By default they're daily copies of your data in `~/Documents/Conor-OS Backups`, keeping the latest 14. You can choose daily, weekly or off, a different folder (somewhere in iCloud Drive or Dropbox keeps a copy off this computer), back up now, or restore any backup. Backups are the same format as Export, so Import reads them too.
 
 `src/data.js` holds the **starting data** for a fresh dashboard. Editing it won't change a dashboard that has already saved data; use `Reset` to reload from it.
 
@@ -70,7 +72,10 @@ Data is saved per browser (localStorage), so Chrome and Safari each have their o
 tailwind.config.js         ← maps Tailwind colours/fonts to the theme variables
 index.html                 ← page shell (applies your theme before it draws)
 vite.config.mjs            ← Vite setup; adds the local routes below to its server
-server/routes.js           ← local routes for Garmin and calendars (this computer only)
+server/routes.js           ← local routes: data file, backups, Garmin, calendars (this computer only)
+server/paths.js            ← the data folder (~/.conor-os)
+server/state.js            ← your data file
+server/backups.js          ← automatic backups
 garmin/sync.py             ← Garmin → dashboard sync script
 server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
 src/
@@ -108,7 +113,8 @@ src/
     QuestsPanel.jsx        ← tasks + quick add
     CampaignsPanel.jsx     ← goals with progress bars
     TreasuryPanel.jsx      ← money in, expenses, what's left
-    Footer.jsx             ← motto, export / import / reset
+    Footer.jsx             ← motto, backups, export / import / reset
+    BackupDialog.jsx       ← backup settings and restore
 ```
 
 ---

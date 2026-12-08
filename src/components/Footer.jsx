@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import BackupDialog from './BackupDialog';
 import { defaultState, downloadBackup, parseBackup, useSection, useStore } from '../store';
 import { useCalendar } from '../calendar';
 import { useGarmin } from '../garmin';
@@ -12,6 +13,7 @@ export default function Footer() {
   const fileInput = useRef(null);
   const garmin = useGarmin();
   const calendar = useCalendar();
+  const [backupsOpen, setBackupsOpen] = useState(false);
 
   const importBackup = async (e) => {
     const file = e.target.files[0];
@@ -49,6 +51,7 @@ export default function Footer() {
       <div className="flex items-center gap-1">
         <button type="button" className={LINK} onClick={calendar.openDialog}>Calendars</button>
         <button type="button" className={LINK} onClick={garmin.openDialog}>Garmin</button>
+        <button type="button" className={LINK} onClick={() => setBackupsOpen(true)}>Backups</button>
         <button type="button" className={LINK} onClick={() => downloadBackup(state)}>Export</button>
         <button type="button" className={LINK} onClick={() => fileInput.current.click()}>Import</button>
         <button type="button" className={`${LINK} hover:text-danger`} onClick={reset}>Reset</button>
@@ -56,6 +59,7 @@ export default function Footer() {
 
         <span className="ml-3 text-xs text-ink-faint">Conor/OS v0.1</span>
       </div>
+      <BackupDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />
     </footer>
   );
 }

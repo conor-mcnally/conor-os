@@ -7,7 +7,7 @@
 //  Only load() and save() touch storage, so the desktop app
 //  can later swap them for reading/writing a file.
 // ============================================================
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
@@ -257,25 +257,66 @@ export function rollover(state, now = new Date()) {
   return next;
 }
 
-function load() {
+// ── Loading and saving ─────────────────────────────────────
+// The real copy is a file on this computer (~/.conor-os/data.json, via the
+// local server), shared with the desktop app. The browser keeps a copy too:
+// it applies your theme before the page draws, and covers the moment between
+// a change and the file being written. Whichever copy is newer wins.
+
+const HEADERS = { 'X-Requested-With': 'conor-os', 'Content-Type': 'application/json' };
+
+function readLocal() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return rollover(defaultState());
-    const saved = JSON.parse(raw);
-    return rollover(withDefaults(saved.data, saved.version ?? 0));
-  } catch (err) {
-    console.error('Could not load saved data, using defaults', err);
-    return defaultState();
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved && saved.data ? saved : null;
+  } catch {
+    return null;
   }
 }
 
-function save(state) {
+function writeLocal(record) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, data: state }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
   } catch (err) {
-    console.error('Could not save data', err);
+    console.error('Could not save data in the browser', err);
   }
 }
+
+// { record, reachable }: the saved file (or null), and whether the server answered
+async function readServer() {
+  try {
+    const res = await fetch('/state', { cache: 'no-store' });
+    if (res.status === 404) return { record: null, reachable: true };
+    if (!res.ok) return { record: null, reachable: false };
+    const record = await res.json();
+    return { record: record && record.data ? record : null, reachable: true };
+  } catch {
+    return { record: null, reachable: false };
+  }
+}
+
+function writeServer(record, { keepalive = false } = {}) {
+  return fetch('/state', { method: 'POST', headers: HEADERS, body: JSON.stringify(record), keepalive })
+    .then(res => res.ok)
+    .catch(() => false);
+}
+
+// Which copy to use. Real data always beats a "fresh" copy (the untouched
+// starting data a new install saves), whatever the times say: otherwise
+// opening the desktop app first could replace your data with the examples.
+function newer(a, b) {
+  if (!a || !b) return a || b;
+  if (a.fresh !== b.fresh) return a.fresh ? b : a;
+  return (a.savedAt || '') >= (b.savedAt || '') ? a : b;
+}
+const fromRecord = (record) => {
+  try {
+    return rollover(record ? withDefaults(record.data, record.version ?? 0) : defaultState());
+  } catch (err) {
+    console.error('Could not read saved data, using defaults', err);
+    return defaultState();
+  }
+};
 
 export function newId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -313,26 +354,83 @@ export function parseBackup(text) {
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [state, setState] = useState(load);
+  const [state, setState] = useState(null); // null until loaded
   const now = useNow(60000);
+  const server = useRef(false);     // is the local server there to save to?
+  const lastSavedAt = useRef('');    // savedAt of the data we're showing
+  const pending = useRef(null);      // a save waiting to go to the server
+  const timer = useRef(null);
+  const fresh = useRef(false);       // still the untouched starting data?
+  const saves = useRef(0);
 
-  useEffect(() => { save(state); }, [state]);
+  // Load: the newer of the file and the browser's copy
   useEffect(() => {
-    applyTheme(state.theme);
-    return state.theme === 'system' ? followSystemTheme() : undefined;
-  }, [state.theme]);
-
-  // Roll over to a new week / month if the app is left open past midnight
-  useEffect(() => { setState(s => rollover(s, now)); }, [now]);
-
-  // Keep several open tabs in sync
-  useEffect(() => {
-    const onStorage = (e) => { if (e.key === STORAGE_KEY) setState(load()); };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    let cancelled = false;
+    readServer().then(({ record, reachable }) => {
+      if (cancelled) return;
+      server.current = reachable;
+      const pick = newer(readLocal(), record);
+      lastSavedAt.current = pick?.savedAt || '';
+      fresh.current = !pick || Boolean(pick.fresh);
+      setState(fromRecord(pick));
+    });
+    return () => { cancelled = true; };
   }, []);
 
+  // Save every change: to the browser now, to the file shortly after
+  useEffect(() => {
+    if (!state) return;
+    // The first save is the data as loaded; any change after that is real
+    if (saves.current++ > 0) fresh.current = false;
+    const record = { version: VERSION, savedAt: new Date().toISOString(), data: state, ...(fresh.current ? { fresh: true } : {}) };
+    lastSavedAt.current = record.savedAt;
+    writeLocal(record);
+    if (!server.current) return;
+    pending.current = record;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { writeServer(record); pending.current = null; }, 400);
+  }, [state]);
+
+  // Don't lose the last change if the page closes before it's written
+  useEffect(() => {
+    const flush = () => { if (pending.current) { writeServer(pending.current, { keepalive: true }); pending.current = null; } };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
+  // Pick up changes made elsewhere (another tab, or the desktop app)
+  useEffect(() => {
+    const take = (record) => {
+      if (record && record.fresh && !fresh.current) return; // never swap real data for the examples
+      if (record && (record.savedAt || '') > lastSavedAt.current) {
+        fresh.current = Boolean(record.fresh);
+        lastSavedAt.current = record.savedAt;
+        setState(fromRecord(record));
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && server.current && !pending.current) {
+        readServer().then(({ record }) => take(record));
+      }
+    };
+    const onStorage = (e) => { if (e.key === STORAGE_KEY) take(readLocal()); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('storage', onStorage);
+    return () => { document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('storage', onStorage); };
+  }, []);
+
+  useEffect(() => {
+    if (!state) return undefined;
+    applyTheme(state.theme);
+    return state.theme === 'system' ? followSystemTheme() : undefined;
+  }, [state?.theme]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Roll over to a new day / week / month if the app is left open past midnight
+  useEffect(() => { setState(s => (s ? rollover(s, now) : s)); }, [now]);
+
   const value = useMemo(() => ({ state, setState }), [state]);
+  // A blank page for the moment it takes to load (the theme's already applied)
+  if (!state) return <div className="min-h-screen bg-page" aria-busy="true" />;
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
