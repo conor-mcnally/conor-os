@@ -163,8 +163,9 @@ function LinksSection() {
         <Steps>
           <li>Open <ExternalLink href="https://calendar.google.com">Google Calendar</ExternalLink> on a computer and go to <strong>Settings</strong> (⚙︎).</li>
           <li>Under <strong>Settings for my calendars</strong>, pick the calendar.</li>
-          <li>In <strong>Integrate calendar</strong>, copy the <strong>Secret address in iCal format</strong> and paste it below. (Not the Public address. Your calendar doesn't need to be public.)</li>
-          <li>Repeat for each calendar you want. Keep these links private: anyone with one can see that calendar.</li>
+          <li>Scroll down to <strong>Integrate calendar</strong>. The last box there is the <strong>Secret address in iCal format</strong>. It's hidden behind dots, so click its copy button and paste it below. The right link has <code>private-</code> in it. (Not the Public address. Your calendar doesn't need to be public.)</li>
+          <li>Repeat for each calendar you want. Keep these links private: anyone with one can see that calendar. If one gets out, click <strong>Reset</strong> next to it in Google Calendar for a new link.</li>
+          <li>No Secret address? Work and school accounts sometimes have it turned off by the admin. A personal Gmail calendar will have it.</li>
         </Steps>
         <div className="flex gap-2">
           <input
