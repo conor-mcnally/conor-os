@@ -23,3 +23,11 @@ test('repeats, moved and skipped repeats, all-day, cancelled', () => {
   expect(titles(15)).toEqual([]);
   expect(eventsBetween('junk', ...day(8), cal)).toEqual([]);
 });
+
+test('links: webcal is rewritten, Google public addresses are refused', () => {
+  const { normaliseLink } = createRequire(import.meta.url)('./calendar.js');
+  expect(normaliseLink('webcal://example.com/a.ics')).toBe('https://example.com/a.ics');
+  const google = 'https://calendar.google.com/calendar/ical/someone%40gmail.com';
+  expect(normaliseLink(`${google}/private-abc123/basic.ics`)).toBe(`${google}/private-abc123/basic.ics`);
+  expect(() => normaliseLink(`${google}/public/basic.ics`)).toThrow(/Secret address/);
+});

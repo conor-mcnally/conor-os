@@ -163,7 +163,7 @@ function LinksSection() {
         <Steps>
           <li>Open <ExternalLink href="https://calendar.google.com">Google Calendar</ExternalLink> on a computer and go to <strong>Settings</strong> (⚙︎).</li>
           <li>Under <strong>Settings for my calendars</strong>, pick the calendar.</li>
-          <li>In <strong>Integrate calendar</strong>, copy the <strong>Secret address in iCal format</strong> and paste it below.</li>
+          <li>In <strong>Integrate calendar</strong>, copy the <strong>Secret address in iCal format</strong> and paste it below. (Not the Public address. Your calendar doesn't need to be public.)</li>
           <li>Repeat for each calendar you want. Keep these links private: anyone with one can see that calendar.</li>
         </Steps>
         <div className="flex gap-2">

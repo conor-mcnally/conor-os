@@ -150,6 +150,11 @@ function normaliseLink(link) {
   let parsed;
   try { parsed = new URL(url); } catch { throw new Error("That doesn't look like a calendar link."); }
   if (parsed.protocol !== 'https:') throw new Error('Calendar links need to start with https:// (or webcal://).');
+  // Google's "Public address" only works if the whole calendar is made public;
+  // the "Secret address" (…/private-…/basic.ics) works without that.
+  if (parsed.hostname === 'calendar.google.com' && /\/public\/[^/]+\.ics$/.test(parsed.pathname)) {
+    throw new Error('That\'s the Public address. Copy the "Secret address in iCal format" instead (just below it). There\'s no need to make your calendar public.');
+  }
   return parsed.toString();
 }
 
@@ -306,6 +311,6 @@ async function eventsFor(day, { days = 1, fresh = false } = {}) {
 
 module.exports = {
   status, connectApple, disconnectApple, addLink, removeLink, setSelected, eventsFor,
-  eventsBetween, // exported for tests
+  eventsBetween, normaliseLink, // exported for tests
   CONFIG_FILE,
 };
