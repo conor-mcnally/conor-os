@@ -189,7 +189,14 @@ It shows your calendar events, read-only, alongside your **routine**: repeating 
 
 To add your calendars, click **Connect a calendar** under Schedule, or **Calendars** in the footer:
 - **Apple iCloud:** sign in with your Apple ID and an **app-specific password**. Make one at [account.apple.com](https://account.apple.com) under Sign-In and Security, then App-Specific Passwords. You can then choose which calendars to show.
-- **Google Calendar, or any iCal link:** paste the calendar's **Secret address in iCal format**. In Google Calendar it's under Settings, then your calendar, then Integrate calendar. Add one link per calendar. Outlook and other iCal links work too.
+- **Google Calendar, or any iCal link:** paste the calendar's **Secret address in iCal format**. Outlook and other iCal links work too. To find it in Google Calendar:
+  1. Open [calendar.google.com](https://calendar.google.com) on a computer and click ⚙︎, then **Settings**.
+  2. Under **Settings for my calendars**, pick the calendar.
+  3. Scroll down to **Integrate calendar**. The last box there is the **Secret address in iCal format**. It's hidden behind dots, so click its copy button.
+  4. Check the link has `private-` in it, then paste it into LifeOS. Don't use the **Public address**. Your calendar doesn't need to be public.
+  5. Add one link per calendar.
+
+  Keep these links private: anyone with one can see that calendar. If one gets out, click **Reset** next to it in Google Calendar to get a new link. If there's no Secret address, your admin may have turned it off. This happens with some work and school accounts, but a personal Gmail calendar will have it.
 
 Events refresh every 5 minutes, and when you come back to the tab. Repeating events, moved or skipped repeats, and time zones are handled.
 
