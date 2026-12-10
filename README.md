@@ -110,6 +110,7 @@ vite.config.mjs            ← Vite setup; adds the local routes below to its se
 electron/main.cjs          ← the desktop app: runs the server, opens the window
 electron/updates.cjs       ← checks GitHub for a newer release
 scripts/release.js         ← build both apps and publish a GitHub release
+scripts/previews/          ← remake the README previews in docs/ (npm run previews)
 server/routes.js           ← local routes: data file, backups, Garmin, calendars (this computer only)
 server/paths.js            ← the data folder (~/.lifeos)
 server/state.js            ← your data file
@@ -183,6 +184,14 @@ npm run release -- "What changed"
 ```
 
 This builds both apps and creates a GitHub release. Installed copies check GitHub when they open (and every 6 hours) and show an **Update available** banner with a download link. Installing the new version replaces the app and leaves your data alone.
+
+**Updating the README previews.** After a big UI change, remake the GIF and screenshots in `docs/`:
+
+```bash
+npm run previews
+```
+
+It runs LifeOS on a made-up dashboard in a throwaway folder (your own data and Garmin login are never used), clicks through it in a hidden browser, and writes `docs/demo.gif`, `docs/themes.png` and `docs/screenshot.png`. It takes about a minute. Look at them before committing. If the dashboard's layout changes a lot, the walkthrough steps live in `scripts/previews/run.mjs` and the demo data in `scripts/previews/demo-data.mjs`.
 
 ## Calendars
 
