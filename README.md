@@ -2,6 +2,10 @@
 
 A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, goals and money. Built in React.
 
+![LifeOS: ticking off a habit, the week view, switching themes and the weekly review](docs/demo.gif)
+
+<sub>Demo data. Everything stays on your own computer.</sub>
+
 ---
 
 ## Install
@@ -75,6 +79,8 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Weekly review**: the last 7 days against the week before, with ‹ › to look back. It covers sleep (score, length, when you fell asleep and woke up, best and worst night), habits, health, money and mood, and you choose which in Edit. **Insights** look across your whole history for patterns, such as habits or bedtimes against that night's sleep score, and only appear once there's enough data. Garmin history comes from `garmin/history.json`, which each sync updates.
 - **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
 - **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark, Skyrim, Paper, Mocha, Sage, Rose, Terminal and Starship. Every theme is checked by the tests for readable text contrast. Skyrim, Terminal and Starship also rename the app's labels (e.g. Active Quests, `todo.txt`, Active Missions). Your own entries are never renamed.
+
+  ![Six of the themes: Light, Dark, Paper, Terminal, Rose and Starship](docs/themes.png)
 - **Footer**:
   - `Export` downloads a JSON backup of everything.
   - `Import` restores a backup.

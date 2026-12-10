@@ -85,7 +85,7 @@ function SleepSection({ now, before }) {
       </div>
 
       {/* A bar per night */}
-      <div className="flex h-16 items-end gap-1" aria-label="Sleep score each night">
+      <div className="flex h-16 gap-1" aria-label="Sleep score each night">
         {now.bars.map(b => (
           <div key={b.date} className="flex flex-1 flex-col items-center gap-0.5" title={`${weekday(b.date)} ${short(b.date)}: ${b.score ?? 'no data'}`}>
             <div className="flex w-full flex-1 items-end">
