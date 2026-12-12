@@ -13,6 +13,7 @@ const path = require('path');
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const express = require('express');
 const addRoutes = require('../server/routes.js');
+const garmin = require('../server/garmin.js');
 const { latestUpdate } = require('./updates.cjs');
 
 const ROOT = path.join(__dirname, '..');
@@ -115,5 +116,8 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+  // Don't leave a Garmin sync running after the app has gone: it would hold
+  // files open and stop the installer from updating the app
+  app.on('will-quit', () => garmin.stopAll());
 }
 

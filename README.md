@@ -28,7 +28,7 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 2. If a blue box says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
 3. It installs and opens by itself.
 
-**Updates:** when there's a new version, the app shows **Update available**. Download it from the same page and install it the same way. Your data is kept.
+**Updates:** when there's a new version, the app shows **Update available**. Download it from the same page and install it the same way. Your data is kept. On Windows, close LifeOS first. If the installer says it can't close LifeOS or can't remove the old files, restart your computer and run the installer straight away, before opening LifeOS.
 
 **Had it when it was called Conor-OS (v1.0.0 or v1.0.1)?** LifeOS is a separate app and starts with fresh data. Install it as above, then remove the old one: on a Mac, drag **Conor-OS** from Applications to the Bin; on Windows, uninstall **Conor-OS** in Settings → Apps.
 

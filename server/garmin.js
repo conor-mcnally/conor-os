@@ -8,7 +8,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFile, spawn } = require('child_process');
+const { execFile, execFileSync, spawn } = require('child_process');
 
 // ── This computer ───────────────────────────────────────────
 
@@ -110,12 +110,39 @@ async function findPython(candidates = CANDIDATES) {
 
 // ── Installing ──────────────────────────────────────────────
 
+// Python runs from the home folder, never from the app's own folder: on
+// Windows a program's working folder is locked while it runs, and a leftover
+// Python there stopped the installer from replacing the app.
+const CWD = os.homedir();
+
+// Every Python still running, so quitting the app can stop them (see stopAll)
+const children = new Set();
+function track(child) {
+  children.add(child);
+  child.on('exit', () => children.delete(child));
+  return child;
+}
+
+// Stop any Python still running. On Windows the venv's python.exe starts the
+// real Python as a child of its own, so stop the whole tree.
+function stopAll() {
+  for (const child of children) {
+    if (child.exitCode !== null || !child.pid) continue;
+    if (PLATFORM === 'windows') {
+      try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch { /* already gone */ }
+    } else {
+      child.kill();
+    }
+  }
+  children.clear();
+}
+
 function run(cmd, args, timeoutMs) {
   return new Promise((resolve, reject) => {
-    execFile(cmd, args, { cwd: ROOT, timeout: timeoutMs, windowsHide: true }, (err, _out, stderr) => {
+    track(execFile(cmd, args, { cwd: CWD, timeout: timeoutMs, windowsHide: true }, (err, _out, stderr) => {
       if (err) reject(Object.assign(err, { stderr: String(stderr || '') }));
       else resolve();
-    });
+    }));
   });
 }
 
@@ -155,7 +182,7 @@ function install(log = () => {}) {
 // Passwords travel on stdin, never in arguments.
 function runScript(args, input, timeoutMs = 90 * 1000) {
   return new Promise(resolve => {
-    const child = spawn(pythonPath(), [SCRIPT, ...args], { cwd: ROOT, windowsHide: true, env: { ...process.env, LIFEOS_DIR: DATA_DIR } });
+    const child = track(spawn(pythonPath(), [SCRIPT, ...args], { cwd: CWD, windowsHide: true, env: { ...process.env, LIFEOS_DIR: DATA_DIR } }));
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill(), timeoutMs);
@@ -171,5 +198,5 @@ module.exports = {
   PLATFORM, PLATFORM_NAME, homeLabel,
   ROOT, GARMIN_FILE, HISTORY_FILE, pythonPath, DATA_DIR, SCRIPT, TOKEN_FILE, TOKEN_LABEL,
   isInstalled, isConnected, isInstalling: () => Boolean(installing),
-  findPython, install, runScript,
+  findPython, install, runScript, stopAll,
 };
